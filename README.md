@@ -46,7 +46,6 @@ Mientras editas estilos puedes dejar `npm run dev` abierto (recompila el CSS al 
 | Activar hCaptcha en el panel de Web3Forms | <https://app.web3forms.com> |
 | ID de Google Analytics 4 (`G-XXXXXXXXXX`, opcional) | `js/cookies.js` → `GA_ID` |
 | Datos de la empresa y del alojamiento (lo marcado entre `[corchetes]`) | `src/legal/es/*.html` y `src/legal/fr/*.html` |
-| Imagen para redes sociales (opcional, mejor 1200×630) | Ahora se usa `img/icon-512.png`; se cambia en `build.js` → `bloqueSeo` |
 
 Después, sube **el contenido de `dist/`** a la raíz del servidor y envía el sitemap
 (`https://tu-dominio/sitemap.xml`) en Google Search Console.
@@ -77,9 +76,23 @@ js/
   cookies.js          Aviso y panel de cookies + Google Analytics con consentimiento
   antispam.js         hCaptcha + tiempo mínimo
 fuentes/              Anton, Inter y los iconos Material Symbols (solo los usados) + licencias
-img/                  Logotipo e iconos (favicon, apple-touch, manifiesto)
+img/                  Logotipo e iconos (favicon, apple-touch, manifiesto, imagen para redes sociales)
+herramientas/         generar-iconos.js: crea img/ a partir del logo original
 dist/                 Web generada, lista para subir (no editar a mano)
 ```
+
+## Cambiar el logo
+
+El logo original (`D:KRAKEN-ComponentsMaterialeslogo-kraken-cloud.png`) pesa varios MB y no se sube tal cual.
+Para regenerar todos los tamaños (cabecera, portada, favicon, iconos de móvil e imagen para redes sociales):
+
+```
+node herramientas/generar-iconos.js "D:KRAKEN-ComponentsMaterialeslogo-kraken-cloud.png"
+npm run build
+```
+
+Usa Google Chrome sin interfaz para redimensionar (no hace falta instalar nada). El recorte de los iconos
+pequeños se ajusta en `RECORTE`, dentro del script.
 
 ## Cómo se edita
 

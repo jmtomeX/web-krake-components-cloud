@@ -9,7 +9,7 @@ module.exports = {
   // ----- SEO -----
   "meta.title": "Kraken Components — Control horario, fichaje, obras y facturación",
   "meta.desc": "Programa de control horario y fichaje con QR, PIN o móvil con GPS. Planifica turnos y vacaciones, imputa horas a obra y emite presupuestos y facturas. En español y francés.",
-  "meta.imgAlt": "Logotipo de Kraken Components: un kraken blanco sobre fondo negro",
+  "meta.imgAlt": "Logotipo de Kraken Components: un pulpo turquesa dentro de un código QR",
   "ld.features": "Fichaje con código QR y código de barras|Terminal de fichaje con PIN|Fichaje desde el móvil con GPS|Planificación de turnos y tareas|Solicitud y aprobación de vacaciones|Control horario con horas extra y festivos|Obras y clientes|Presupuestos y facturas para España y Francia|Importación desde Excel",
   "lang.name": "Español",
   "privacidad.title": "Política de privacidad — Kraken Components",

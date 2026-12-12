@@ -85,7 +85,7 @@ function bloqueSeo(lang, id) {
     `<link rel="alternate" hreflang="x-default" href="${urlAbsoluta(PRINCIPAL, id)}">`,
   ];
   if (!pagina.indexable) return ['<meta name="robots" content="noindex, follow">', ...comunes].join("\n  ");
-  const imagen = `${config.dominio}/img/icon-512.png`;
+  const imagen = `${config.dominio}/img/og-imagen.png`;
   return [
     `<meta name="robots" content="index, follow, max-image-preview:large">`,
     `<link rel="canonical" href="${urlAbsoluta(lang, id)}">`,
@@ -96,10 +96,12 @@ function bloqueSeo(lang, id) {
     `<meta property="og:title" content="${escaparAttr(t["meta.title"])}">`,
     `<meta property="og:description" content="${escaparAttr(t["meta.desc"])}">`,
     `<meta property="og:image" content="${imagen}">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
     `<meta property="og:image:alt" content="${escaparAttr(t["meta.imgAlt"])}">`,
     `<meta property="og:locale" content="${config.idiomas[lang].locale}">`,
     ...IDIOMAS.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${config.idiomas[l].locale}">`),
-    `<meta name="twitter:card" content="summary">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${escaparAttr(t["meta.title"])}">`,
     `<meta name="twitter:description" content="${escaparAttr(t["meta.desc"])}">`,
     `<meta name="twitter:image" content="${imagen}">`,

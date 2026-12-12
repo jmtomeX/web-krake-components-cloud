@@ -7,7 +7,7 @@ module.exports = {
   // ----- SEO -----
   "meta.title": "Kraken Components — Pointage, gestion du temps, chantiers et facturation",
   "meta.desc": "Logiciel de pointage par QR code, code PIN ou mobile avec GPS. Planifiez les équipes et les congés, affectez les heures aux chantiers, faites vos devis et factures. En français et en espagnol.",
-  "meta.imgAlt": "Logo de Kraken Components : un kraken blanc sur fond noir",
+  "meta.imgAlt": "Logo de Kraken Components : une pieuvre turquoise dans un QR code",
   "ld.features": "Pointage par QR code et code-barres|Borne de pointage avec code PIN|Pointage mobile avec GPS|Planning des équipes et des tâches|Demande et validation des congés|Suivi du temps de travail, heures supplémentaires et jours fériés|Chantiers et clients|Devis et factures pour la France et l’Espagne|Import depuis Excel",
   "lang.name": "Français",
   "privacidad.title": "Politique de confidentialité — Kraken Components",
