@@ -232,7 +232,6 @@ module.exports = {
   "contact.intro": "Dites-nous combien vous êtes et ce que vous voulez suivre. Nous préparons une démonstration adaptée à votre quotidien, sans engagement.",
   "contact.li1": "<b>Démo gratuite</b> de 30 minutes, adaptée à votre secteur.",
   "contact.li2": "<b>Réponse en moins de 24 heures</b> ouvrées.",
-  "contact.li3": "<b>Assistance en français et en espagnol</b> si vous êtes déjà client.",
   "form.legend": "Comment pouvons-nous vous aider ?",
   "form.t1": "Demander une démo",
   "form.t2": "Demander un devis",

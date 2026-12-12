@@ -234,7 +234,6 @@ module.exports = {
   "contact.intro": "Cuéntanos cuántas personas sois y qué quieres controlar. Te preparamos una demostración adaptada a tu día a día, sin compromiso.",
   "contact.li1": "<b>Demo gratuita</b> de 30 minutos, adaptada a tu sector.",
   "contact.li2": "<b>Respuesta en menos de 24 horas</b> laborables.",
-  "contact.li3": "<b>Soporte en español y francés</b> si ya eres cliente.",
   "form.legend": "¿En qué podemos ayudarte?",
   "form.t1": "Solicitar demo",
   "form.t2": "Pedir presupuesto",
