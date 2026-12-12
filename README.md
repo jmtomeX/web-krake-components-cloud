@@ -72,6 +72,7 @@ src/
 css/estilos.css       CSS compilado (lo genera «npm run css»)
 js/
   demo.js             Demo interactiva (terminal de fichaje, planificación, vacaciones, Excel)
+  importacion.js      Campos de la importación desde Excel (los mismos que la app) y plantilla .xlsx
   formulario.js       Envío del formulario de contacto
   cookies.js          Aviso y panel de cookies + Google Analytics con consentimiento
   antispam.js         hCaptcha + tiempo mínimo

@@ -193,25 +193,32 @@
     return td;
   }
 
+  let tipoExcel = "usuarios";
+
+  function pintarFilasExcel(tipo) {
+    tbodyExcel.replaceChildren(...(datosExcel[tipo] || []).map(([nombre, id, detalle]) => {
+      const tr = document.createElement("tr");
+      const tdEstado = document.createElement("td");
+      tdEstado.className = "px-gutter-md py-2.5";
+      const valido = document.createElement("span");
+      valido.className = "px-2 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm";
+      valido.textContent = t("js.valido");
+      tdEstado.appendChild(valido);
+      tr.append(
+        celda(nombre, "px-gutter-md py-2.5 font-body text-body-md"),
+        celda(id, "px-gutter-md py-2.5 font-mono text-mono-sm"),
+        celda(detalle, "px-gutter-md py-2.5 font-body text-body-md"),
+        tdEstado,
+      );
+      return tr;
+    }));
+  }
+
   botonesExcel.forEach((boton) => {
     boton.addEventListener("click", () => {
-      const tipo = boton.dataset.excel;
-      tbodyExcel.replaceChildren(...(datosExcel[tipo] || []).map(([nombre, id, detalle]) => {
-        const tr = document.createElement("tr");
-        const tdEstado = document.createElement("td");
-        tdEstado.className = "px-gutter-md py-2.5";
-        const valido = document.createElement("span");
-        valido.className = "px-2 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm";
-        valido.textContent = t("js.valido");
-        tdEstado.appendChild(valido);
-        tr.append(
-          celda(nombre, "px-gutter-md py-2.5 font-body text-body-md"),
-          celda(id, "px-gutter-md py-2.5 font-mono text-mono-sm"),
-          celda(detalle, "px-gutter-md py-2.5 font-body text-body-md"),
-          tdEstado,
-        );
-        return tr;
-      }));
+      tipoExcel = boton.dataset.excel;
+      pintarFilasExcel(tipoExcel);
+      $("#excel-feedback").classList.add("hidden");
       botonesExcel.forEach((b) => {
         const activo = b === boton;
         b.setAttribute("aria-pressed", activo ? "true" : "false");
@@ -222,5 +229,85 @@
     });
   });
 
-  $("#excel-validar")?.addEventListener("click", () => $("#excel-feedback").classList.remove("hidden"));
+  /* ===== Ventana «Importar Excel» (como en la aplicación) =====
+     Muestra los campos que necesita el Excel del tipo elegido, permite
+     descargar la plantilla y simula la lectura del archivo. */
+  const ENTIDAD = { usuarios: "users", clientes: "clients", productos: "products" };
+  const dialogo = $("#imp-dialogo");
+  const lang = document.documentElement.lang === "fr" ? "fr" : "es";
+  const zona = $("#imp-zona");
+  const zonaTexto = $("#imp-zona-texto");
+  const errorImp = $("#imp-error");
+  const archivo = $("#imp-archivo");
+
+  function abrirImportacion() {
+    const entidad = ENTIDAD[tipoExcel];
+    const campos = window.Importacion?.campos[entidad] || [];
+    $("#imp-titulo").textContent = t(`js.imp.title.${entidad}`);
+    $("#imp-hint").textContent = t(`js.imp.hint.${entidad}`);
+    $("#imp-campos").replaceChildren(...campos.map((f) => {
+      const tr = document.createElement("tr");
+      const tdCampo = document.createElement("td");
+      tdCampo.className = "px-gutter-md py-2 font-label text-label-md text-light-on-surface";
+      tdCampo.textContent = f[lang] ?? f.es;
+      const tdOblig = document.createElement("td");
+      tdOblig.className = "px-gutter-md py-2";
+      const etiqueta = document.createElement("span");
+      etiqueta.className = f.required
+        ? "px-2 py-0.5 rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm"
+        : "px-2 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm";
+      etiqueta.textContent = f.required ? t("js.imp.required") : t("js.imp.optional");
+      tdOblig.appendChild(etiqueta);
+      tr.append(tdCampo, tdOblig, celda(f.example, "px-gutter-md py-2 font-mono text-mono-sm text-light-on-surface-variant"));
+      return tr;
+    }));
+    zonaTexto.textContent = t("js.imp.drop");
+    errorImp.classList.add("hidden");
+    archivo.value = "";
+    if (typeof dialogo.showModal === "function") dialogo.showModal();
+    else dialogo.setAttribute("open", "");
+  }
+
+  function cerrarImportacion() {
+    if (typeof dialogo.close === "function") dialogo.close();
+    else dialogo.removeAttribute("open");
+  }
+
+  // Simula la lectura: comprueba la extensión y muestra las filas del tipo elegido
+  function leerArchivo(fichero) {
+    if (!fichero) return;
+    if (!/\.(xlsx|csv)$/i.test(fichero.name)) {
+      errorImp.textContent = t("js.imp.rejected");
+      errorImp.classList.remove("hidden");
+      return;
+    }
+    cerrarImportacion();
+    pintarFilasExcel(tipoExcel);
+    const aviso = $("#excel-feedback");
+    aviso.textContent = t("js.imp.ok").replace("{nombre}", fichero.name).replace("{n}", String((datosExcel[tipoExcel] || []).length));
+    aviso.classList.remove("hidden");
+  }
+
+  if (dialogo) {
+    $("#excel-importar").addEventListener("click", abrirImportacion);
+    $$("[data-imp-cerrar]", dialogo).forEach((b) => b.addEventListener("click", cerrarImportacion));
+    dialogo.addEventListener("click", (e) => { if (e.target === dialogo) cerrarImportacion(); }); // clic fuera
+    $("#imp-plantilla").addEventListener("click", () => {
+      const entidad = ENTIDAD[tipoExcel];
+      window.Importacion?.descargarPlantilla(entidad, lang, t(`js.imp.file.${entidad}`));
+    });
+    archivo.addEventListener("change", () => leerArchivo(archivo.files[0]));
+    // Arrastrar y soltar
+    ["dragenter", "dragover"].forEach((ev) => zona.addEventListener(ev, (e) => {
+      e.preventDefault();
+      zona.classList.add("is-drag");
+      zonaTexto.textContent = t("js.imp.dropActive");
+    }));
+    ["dragleave", "drop"].forEach((ev) => zona.addEventListener(ev, (e) => {
+      e.preventDefault();
+      zona.classList.remove("is-drag");
+      zonaTexto.textContent = t("js.imp.drop");
+    }));
+    zona.addEventListener("drop", (e) => leerArchivo(e.dataTransfer?.files[0]));
+  }
 })();
