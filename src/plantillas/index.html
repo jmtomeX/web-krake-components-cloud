@@ -872,6 +872,96 @@
       </div>
     </section>
 
+    <!-- ===== 5b. Facturación electrónica legal (TicketBAI, Verifactu y Francia) ===== -->
+    <section id="facturacion-electronica" class="bg-light-surface-container-low py-section-lg border-b border-light-outline-variant" aria-labelledby="fe-titulo">
+      <div class="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-xl">
+        <div class="max-w-3xl mx-auto text-center flex flex-col gap-gutter-sm">
+          <p class="font-label text-label-md uppercase tracking-widest text-light-primary">{{fe.eyebrow}}</p>
+          <h2 id="fe-titulo" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface text-balance">{{fe.title}}</h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">{{fe.lead}}</p>
+        </div>
+
+        <!-- Un sistema por territorio -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+          <article class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="material-symbols-outlined text-[32px] text-light-primary" aria-hidden="true">qr_code_2</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">{{fe.c1.where}}</span>
+            </div>
+            <h3 class="font-headline text-headline-md text-light-on-surface">{{fe.c1.title}}</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">{{fe.c1.text}}</p>
+            <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-light-on-surface">
+              <li class="flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">check_circle</span>{{fe.c1.l1}}</li>
+              <li class="flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">check_circle</span>{{fe.c1.l2}}</li>
+              <li class="flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">check_circle</span>{{fe.c1.l3}}</li>
+            </ul>
+          </article>
+          <article class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="material-symbols-outlined text-[32px] text-light-primary" aria-hidden="true">receipt_long</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">{{fe.c2.where}}</span>
+            </div>
+            <h3 class="font-headline text-headline-md text-light-on-surface">{{fe.c2.title}}</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">{{fe.c2.text}}</p>
+            <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-light-on-surface">
+              <li class="flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">check_circle</span>{{fe.c2.l1}}</li>
+              <li class="flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">check_circle</span>{{fe.c2.l2}}</li>
+              <li class="flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">check_circle</span>{{fe.c2.l3}}</li>
+            </ul>
+          </article>
+          <article class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="material-symbols-outlined text-[32px] text-light-primary" aria-hidden="true">upload_file</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">{{fe.c3.where}}</span>
+            </div>
+            <h3 class="font-headline text-headline-md text-light-on-surface">{{fe.c3.title}}</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">{{fe.c3.text}}</p>
+            <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-light-on-surface">
+              <li class="flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">check_circle</span>{{fe.c3.l1}}</li>
+              <li class="flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">check_circle</span>{{fe.c3.l2}}</li>
+              <li class="flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">check_circle</span>{{fe.c3.l3}}</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Ventajas + preguntas frecuentes -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <div class="lg:col-span-5 rounded-lg bg-light-inverse-surface text-light-inverse-on-surface p-gutter-lg flex flex-col gap-gutter-md">
+            <h3 class="font-headline text-title-lg">{{fe.why.title}}</h3>
+            <ul class="flex flex-col gap-gutter-sm font-body text-body-md">
+              <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-dark-primary shrink-0" aria-hidden="true">check_circle</span><span>{{fe.why.l1}}</span></li>
+              <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-dark-primary shrink-0" aria-hidden="true">check_circle</span><span>{{fe.why.l2}}</span></li>
+              <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-dark-primary shrink-0" aria-hidden="true">check_circle</span><span>{{fe.why.l3}}</span></li>
+              <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-dark-primary shrink-0" aria-hidden="true">check_circle</span><span>{{fe.why.l4}}</span></li>
+            </ul>
+            <a href="#contacto" data-tipo="demo" class="self-start inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity">
+              <span class="material-symbols-outlined" aria-hidden="true">mail</span>{{fe.cta}}
+            </a>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col gap-gutter-sm">
+            <h3 class="font-headline text-title-lg text-light-on-surface">{{fe.faq.title}}</h3>
+            <details class="group rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md" open>
+              <summary class="cursor-pointer font-label text-label-lg text-light-on-surface">{{fe.faq.q1}}</summary>
+              <p class="pt-gutter-sm font-body text-body-md text-light-on-surface-variant">{{fe.faq.a1}}</p>
+            </details>
+            <details class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+              <summary class="cursor-pointer font-label text-label-lg text-light-on-surface">{{fe.faq.q2}}</summary>
+              <p class="pt-gutter-sm font-body text-body-md text-light-on-surface-variant">{{fe.faq.a2}}</p>
+            </details>
+            <details class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+              <summary class="cursor-pointer font-label text-label-lg text-light-on-surface">{{fe.faq.q3}}</summary>
+              <p class="pt-gutter-sm font-body text-body-md text-light-on-surface-variant">{{fe.faq.a3}}</p>
+            </details>
+            <details class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+              <summary class="cursor-pointer font-label text-label-lg text-light-on-surface">{{fe.faq.q4}}</summary>
+              <p class="pt-gutter-sm font-body text-body-md text-light-on-surface-variant">{{fe.faq.a4}}</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== 6. Importación desde Excel ===== -->
     <section id="excel" class="bg-light-surface py-section-lg border-b border-light-outline-variant" aria-labelledby="excel-titulo">
       <div class="max-w-5xl mx-auto px-page-margin">
@@ -1088,6 +1178,7 @@
       <nav class="flex flex-col gap-gutter-xs" aria-label="{{attr:footer.col3}}">
         <h2 class="font-label text-label-md text-light-on-surface mb-1">{{footer.col3}}</h2>
         <a href="#obras" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">{{footer.l7}}</a>
+        <a href="#facturacion-electronica" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">{{footer.fe}}</a>
         <a href="#excel" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">{{footer.l8}}</a>
         <a href="#contacto" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">{{nav.contacto}}</a>
       </nav>

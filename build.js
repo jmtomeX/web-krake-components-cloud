@@ -153,6 +153,17 @@ function jsonLd(lang, id) {
         image: `${config.dominio}/img/icon-512.png`,
         publisher: { "@id": `${config.dominio}/#organizacion` },
       },
+      // Preguntas frecuentes de la sección «Facturación electrónica» (claves fe.faq.q1…/a1…)
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#preguntas`,
+        inLanguage: lang,
+        mainEntity: Object.keys(t).filter((k) => /^fe\.faq\.q\d+$/.test(k)).map((k) => ({
+          "@type": "Question",
+          name: sinEtiquetas(t[k]),
+          acceptedAnswer: { "@type": "Answer", text: sinEtiquetas(t[k.replace(".q", ".a")]) },
+        })),
+      },
     ],
   };
   return `<script type="application/ld+json">${JSON.stringify(datos).replace(/</g, "\\u003c")}</script>`;
