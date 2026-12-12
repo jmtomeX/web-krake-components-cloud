@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-11T15:44:58.932Z",
+        "reason": "Instrucción del usuario: usar las fuentes del proyecto D:\\KRAKEN-Components\\web y de la app (Anton + Inter), identidad de marca Kraken"
+      }
+    ]
+  }
+}

@@ -1,0 +1,127 @@
+/* =========================================================
+   HOJA DE ESTILOS DE ORIGEN (Tailwind)
+   No se enlaza directamente: «npm run css» la compila y la
+   minifica en css/estilos.css, que es la que usa la web.
+   ========================================================= */
+
+/* Aviso y panel de cookies (copiado de la web de referencia; usa las variables de :root de abajo) */
+@import "./cookies.css";
+
+/* ===== Tipografías servidas desde el propio servidor =====
+   Sin peticiones a Google: el navegador no envía la IP del
+   visitante a terceros y la página carga más rápido.
+   Anton e Inter: licencia SIL OFL 1.1 (fuentes/OFL-*.txt).
+   Material Symbols: subconjunto con solo los iconos usados
+   (licencia Apache 2.0). */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fuentes/inter-400.woff") format("woff"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fuentes/inter-500.woff") format("woff"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fuentes/inter-600.woff") format("woff"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fuentes/inter-700.woff") format("woff"); }
+@font-face { font-family: "Anton"; font-style: normal; font-weight: 400; font-display: swap; src: local("Anton"), local("Anton Regular"), local("Anton-Regular"), url("../fuentes/anton-400.woff2") format("woff2"); }
+@font-face { font-family: "Material Symbols Outlined"; font-style: normal; font-weight: 400; font-display: block; src: url("../fuentes/material-symbols-outlined.woff2") format("woff2"); }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Variables de la marca que usa src/cookies.css (mismos valores que la web de referencia) */
+  :root {
+    --bg: #f5f7f9;
+    --surface: #ffffff;
+    --text: #0d1b26;
+    --muted: #4f5f6b;
+    --border: #e1e7ec;
+    --accent: #00a3a3;
+    --accent-strong: #007f80;
+    --accent-soft: #e2f6f6;
+    --glow: #2ee6d6;
+    --radius: 18px;
+    --display: "Anton", "Arial Narrow", Impact, sans-serif;
+  }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+  /* Los títulos con Anton van en mayúsculas, como en la imagen de marca */
+  .font-display { text-transform: uppercase; }
+  :focus-visible { outline: 2px solid theme("colors.kraken-teal"); outline-offset: 2px; }
+}
+
+@layer components {
+  /* Iconos (ligaduras de Material Symbols) */
+  .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 1.25em;
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+    text-transform: none;
+    letter-spacing: normal;
+    word-wrap: normal;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Botones que crea js/cookies.js (aviso y panel). Aceptar y rechazar tienen el mismo peso visual */
+  .btn {
+    @apply inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-primary bg-light-primary px-gutter-lg py-2.5
+      font-label text-label-lg text-light-on-primary cursor-pointer hover:bg-light-inverse-surface hover:border-light-inverse-surface transition-colors duration-state-change;
+  }
+  .btn--outline { @apply bg-transparent text-light-on-surface border-light-outline hover:bg-transparent hover:border-light-primary hover:text-light-primary; }
+
+  /* Enlace «saltar al contenido» (accesibilidad) */
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-gutter-md focus:py-2 focus:rounded-full focus:bg-light-inverse-surface focus:text-light-inverse-on-surface;
+  }
+
+  /* ===== Formulario de contacto ===== */
+  .campo { @apply flex flex-col gap-gutter-xs; }
+  .campo > span { @apply font-label text-label-md text-light-on-surface; }
+  .campo small { @apply font-normal text-light-on-surface-variant; }
+  .input {
+    @apply w-full rounded border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 font-body text-body-md text-light-on-surface
+      placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/25 transition-colors duration-state-change;
+  }
+  .input:user-invalid { @apply border-light-error; }
+  textarea.input { @apply min-h-[140px] resize-y; }
+
+  /* Tipo de consulta: radios con aspecto de pastilla */
+  .tipo input { @apply sr-only; }
+  .tipo label {
+    @apply inline-flex cursor-pointer items-center px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest
+      font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change;
+  }
+  .tipo input:checked + label { @apply bg-light-primary border-light-primary text-light-on-primary; }
+  .tipo input:focus-visible + label { @apply outline outline-2 outline-offset-2 outline-kraken-teal; }
+
+  /* Campo trampa antispam: invisible para las personas */
+  .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+
+  .form-estado { @apply min-h-[1.5rem] font-label text-label-md; }
+  .form-estado.ok { @apply text-light-success; }
+  .form-estado.error { @apply text-light-error; }
+  .captcha { @apply min-h-[78px]; }
+  .captcha--error::after { content: "hCaptcha"; @apply font-body text-body-sm text-light-error; }
+
+  .info-legal { @apply font-body text-body-sm text-light-on-surface-variant border-t border-light-outline-variant pt-gutter-md; }
+  .info-legal a, .consent a { @apply underline text-light-primary; }
+
+  /* ===== Páginas legales (privacidad y aviso legal) ===== */
+  .legal__doc { @apply font-body text-body-md text-light-on-surface flex flex-col gap-gutter-md; }
+  .legal__doc h2 { @apply font-headline text-title-lg mt-gutter-lg; }
+  .legal__doc a { @apply text-light-primary underline; }
+  .legal__doc ul { @apply list-disc pl-6 flex flex-col gap-1; }
+  .legal__doc mark { @apply bg-light-warning-container text-light-on-warning-container px-1 rounded-sm; }
+  .legal__back { @apply self-start font-label text-label-lg no-underline !important; }
+  .section-label { @apply font-label text-label-sm uppercase tracking-widest text-light-primary; }
+  .section-title { @apply font-display text-display-md-mobile md:text-display-md; }
+  .legal__date { @apply text-body-sm text-light-on-surface-variant; }
+}

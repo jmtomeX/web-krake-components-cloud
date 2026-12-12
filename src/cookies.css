@@ -1,0 +1,142 @@
+/* =========================================================
+   Aviso de cookies, panel de configuración y tabla de la
+   política de cookies. Reutiliza las variables de estilos.css.
+   ========================================================= */
+
+/* ===== Aviso (abajo, flotante) ===== */
+.ck-banner {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: 16px;
+  width: min(960px, 100% - 32px);
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px 28px;
+  align-items: center;
+  padding: 22px 24px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgba(6,19,28,.28);
+  animation: ck-subir .45s cubic-bezier(.2,.8,.2,1);
+}
+.ck-banner[hidden] { display: none; }
+@media (min-width: 860px) {
+  .ck-banner { grid-template-columns: 1fr auto; }
+  .ck-banner__cabeza, .ck-banner__texto { grid-column: 1; }
+  .ck-banner__acciones { grid-column: 2; grid-row: 1 / span 2; }
+}
+@keyframes ck-subir { from { opacity: 0; transform: translate(-50%, 24px); } }
+
+.ck-banner__cabeza { display: flex; align-items: center; gap: 12px; }
+.ck-banner__icono {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--accent-soft); color: var(--accent-strong);
+}
+.ck-banner__icono svg { width: 22px; height: 22px; }
+.ck-banner h2 {
+  margin: 0;
+  font-family: var(--display); font-weight: 400;
+  text-transform: uppercase; letter-spacing: .02em;
+  font-size: 1.5rem; line-height: 1;
+}
+.ck-banner__texto { margin: 0; font-size: .92rem; color: var(--muted); }
+.ck-banner a, .ck-panel a { color: var(--accent-strong); text-underline-offset: 3px; }
+
+/* Aceptar y rechazar con el mismo peso visual */
+.ck-banner__acciones, .ck-panel__acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.ck-banner__acciones .btn, .ck-panel__acciones .btn { padding: 11px 18px; font-size: .92rem; }
+@media (max-width: 560px) {
+  .ck-banner__acciones .btn, .ck-panel__acciones .btn { flex: 1 1 100%; }
+}
+
+/* ===== Panel de configuración (diálogo modal) ===== */
+.ck-panel {
+  width: min(600px, 100% - 32px);
+  max-height: min(90vh, 760px);
+  padding: clamp(22px, 4vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 30px 80px rgba(6,19,28,.35);
+}
+.ck-panel::backdrop { background: rgba(6,19,28,.55); backdrop-filter: blur(4px); }
+.ck-panel[open] { animation: ck-aparecer .3s ease; }
+@keyframes ck-aparecer { from { opacity: 0; transform: scale(.97); } }
+
+.ck-panel__cabeza { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.ck-panel h2 {
+  margin: 0;
+  font-family: var(--display); font-weight: 400;
+  text-transform: uppercase; letter-spacing: .02em;
+  font-size: clamp(1.6rem, 4vw, 2.1rem); line-height: 1;
+}
+.ck-panel__cerrar {
+  width: 36px; height: 36px; flex-shrink: 0;
+  border: 0; border-radius: 10px; background: transparent; cursor: pointer;
+  font-size: 1.6rem; line-height: 1; color: var(--muted);
+}
+.ck-panel__cerrar:hover, .ck-panel__cerrar:focus-visible { background: var(--accent-soft); color: var(--text); }
+.ck-panel__texto { color: var(--muted); font-size: .92rem; margin: 12px 0 20px; }
+
+.ck-cat {
+  border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px 18px; margin-bottom: 12px;
+  background: var(--bg);
+}
+.ck-cat__cabeza { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.ck-cat h3 { margin: 0; font-size: 1rem; }
+.ck-cat p { margin: 8px 0 0; font-size: .88rem; color: var(--muted); }
+.ck-cat__siempre {
+  font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--accent-strong); background: var(--accent-soft);
+  padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+}
+.ck-panel__acciones { margin-top: 20px; justify-content: flex-end; }
+
+/* ===== Interruptor ===== */
+.ck-switch { position: relative; display: inline-block; width: 48px; height: 28px; flex-shrink: 0; cursor: pointer; }
+.ck-switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.ck-switch__pista {
+  position: absolute; inset: 0; border-radius: 999px;
+  background: var(--border); transition: background .2s;
+}
+.ck-switch__pista::before {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  transition: transform .2s;
+}
+.ck-switch input:checked + .ck-switch__pista { background: var(--accent); }
+.ck-switch input:checked + .ck-switch__pista::before { transform: translateX(20px); }
+.ck-switch input:focus-visible + .ck-switch__pista { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ===== Enlaces del pie ===== */
+.footer__legal { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.footer__legal a, .footer__legal button {
+  color: inherit; font: inherit; text-decoration: none;
+  background: none; border: 0; padding: 0; cursor: pointer;
+}
+.footer__legal a:hover, .footer__legal button:hover { color: var(--glow); }
+
+/* ===== Tabla de cookies (política de cookies) ===== */
+.ck-tabla-envoltorio { overflow-x: auto; margin: 16px 0; border: 1px solid var(--border); border-radius: 14px; }
+.ck-tabla { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 620px; }
+.ck-tabla th, .ck-tabla td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.ck-tabla th { background: var(--accent-soft); color: var(--accent-strong); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+.ck-tabla tr:last-child td { border-bottom: 0; }
+.ck-tabla td:first-child { font-family: ui-monospace, Consolas, monospace; color: var(--text); white-space: nowrap; }
+.ck-etiqueta {
+  display: inline-block; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-strong);
+}
+.ck-etiqueta--analitica { background: #fff3bf; color: #5c4400; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-banner, .ck-panel[open] { animation: none; }
+}

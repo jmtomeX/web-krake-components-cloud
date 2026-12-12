@@ -1,0 +1,16 @@
+{
+  "name": "kraken-components-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web de Kraken Components en español y francés (idioma según el navegador)",
+  "scripts": {
+    "css": "tailwindcss -c tailwind.config.js -i src/estilos.css -o css/estilos.css --minify",
+    "html": "node build.js",
+    "build": "npm run css && npm run html",
+    "dev": "tailwindcss -c tailwind.config.js -i src/estilos.css -o css/estilos.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.10",
+    "tailwindcss": "^3.4.19"
+  }
+}

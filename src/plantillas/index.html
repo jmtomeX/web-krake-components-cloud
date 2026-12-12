@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Idioma según el navegador (sin selector): va lo primero para redirigir antes de pintar -->
+  {{idiomaAuto}}
+  <title>{{meta.title}}</title>
+  <meta name="description" content="{{attr:meta.desc}}">
+  {{seo}}
+
+  <!-- Iconos y manifiesto -->
+  <link rel="icon" href="{{raiz}}favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{raiz}}img/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{raiz}}img/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="{{raiz}}img/apple-touch-icon.png">
+  <link rel="manifest" href="{{raiz}}site.webmanifest">
+
+  <!-- Tipografías propias: se precargan las que se ven nada más entrar -->
+  <link rel="preload" href="{{raiz}}fuentes/anton-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{raiz}}fuentes/material-symbols-outlined.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{raiz}}css/estilos.css">
+
+  {{jsonld}}
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+  <a href="#contenido" class="skip-link">{{nav.skip}}</a>
+
+  <!-- ===== Navegación ===== -->
+  <header class="sticky top-0 z-40 bg-light-surface-container-lowest/95 backdrop-blur border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <a href="#inicio" class="flex items-center gap-gutter-sm rounded" aria-label="{{attr:nav.home}}">
+          <img src="{{raiz}}img/icon-192.png" width="32" height="32" alt="" class="w-8 h-8 rounded-md shrink-0">
+          <span class="font-display text-[22px] leading-none tracking-wide text-light-on-surface whitespace-nowrap">Kraken <span class="text-light-primary">Components</span></span>
+        </a>
+        <span class="hidden sm:inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">v4.3</span>
+      </div>
+
+      <nav aria-label="{{attr:nav.aria}}" class="hidden lg:flex items-center gap-gutter-lg">
+        <a href="#fichaje" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">{{nav.fichaje}}</a>
+        <a href="#planificacion" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">{{nav.planificacion}}</a>
+        <a href="#programa" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">{{nav.programa}}</a>
+        <a href="#obras" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">{{nav.obras}}</a>
+        <a href="#excel" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">{{nav.excel}}</a>
+        <a href="#contacto" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">{{nav.contacto}}</a>
+      </nav>
+
+      <!-- En móvil solo se ve el icono; el texto sigue disponible para lectores de pantalla -->
+      <a href="#contacto" data-tipo="demo" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm p-2.5 sm:px-gutter-md sm:py-2 rounded-full bg-light-primary text-light-on-primary hover:bg-light-inverse-surface transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+        <span class="sr-only sm:not-sr-only font-label text-label-lg whitespace-nowrap">{{nav.cta}}</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ===== Portada ===== -->
+    <section id="inicio" class="bg-light-surface-container-lowest border-b border-light-outline-variant py-section-lg">
+      <div class="max-w-4xl mx-auto px-page-margin text-center flex flex-col items-center gap-gutter-lg">
+        <img src="{{raiz}}img/icon-192.png" width="96" height="96" alt="{{attr:hero.logoAlt}}" class="w-24 h-24 rounded-xl shadow-md" fetchpriority="high">
+
+        <div class="flex flex-col items-center gap-gutter-md">
+          <p class="font-label text-label-md uppercase tracking-widest text-light-primary">{{hero.eyebrow}}</p>
+          <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">{{hero.title}}</h1>
+          <p class="font-body text-body-lg text-light-on-surface-variant max-w-2xl text-pretty">{{hero.lead}}</p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-sm">
+          <a href="#fichaje" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary hover:bg-light-inverse-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+            <span class="font-label text-label-lg">{{hero.ctaDemo}}</span>
+          </a>
+          <a href="#contacto" data-tipo="demo" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline hover:border-light-primary hover:text-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-lg">{{hero.ctaContacto}}</span>
+          </a>
+        </div>
+
+        <!-- Funciones principales en pastillas -->
+        <ul class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-md" aria-label="{{attr:hero.pillsAria}}">
+          <li class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-light-primary" aria-hidden="true">qr_code_scanner</span>{{hero.p1}}
+          </li>
+          <li class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-light-primary" aria-hidden="true">pin</span>{{hero.p2}}
+          </li>
+          <li class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-light-primary" aria-hidden="true">location_on</span>{{hero.p3}}
+          </li>
+          <li class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-light-primary" aria-hidden="true">calendar_month</span>{{hero.p4}}
+          </li>
+          <li class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-light-primary" aria-hidden="true">receipt_long</span>{{hero.p5}}
+          </li>
+          <li class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-light-primary" aria-hidden="true">upload_file</span>{{hero.p6}}
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== 1. Fichaje desde varios dispositivos (demo interactiva) ===== -->
+    <section id="fichaje" class="bg-light-surface py-section-lg border-b border-light-outline-variant" aria-labelledby="fichaje-titulo">
+      <div class="max-w-7xl mx-auto px-page-margin">
+        <div class="max-w-3xl mx-auto text-center mb-gutter-xl flex flex-col gap-gutter-sm">
+          <h2 id="fichaje-titulo" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface text-balance">{{fich.title}}</h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">{{fich.lead}}</p>
+        </div>
+
+        <!-- Pestañas de método -->
+        <div role="tablist" aria-label="{{attr:fich.tabsAria}}" class="flex flex-wrap items-center justify-center gap-gutter-sm mb-gutter-xl">
+          <button type="button" role="tab" id="kiosk-tab-qr" aria-controls="kiosk-panel-qr" aria-selected="true" data-kiosk-tab="qr" class="kiosk-tab inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span>
+            <span class="font-label text-label-lg">{{fich.tabQr}}</span>
+          </button>
+          <button type="button" role="tab" id="kiosk-tab-barcode" aria-controls="kiosk-panel-barcode" aria-selected="false" tabindex="-1" data-kiosk-tab="barcode" class="kiosk-tab inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined" aria-hidden="true">barcode_scanner</span>
+            <span class="font-label text-label-lg">{{fich.tabBarcode}}</span>
+          </button>
+          <button type="button" role="tab" id="kiosk-tab-pin" aria-controls="kiosk-panel-pin" aria-selected="false" tabindex="-1" data-kiosk-tab="pin" class="kiosk-tab inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined" aria-hidden="true">dialpad</span>
+            <span class="font-label text-label-lg">{{fich.tabPin}}</span>
+          </button>
+          <button type="button" role="tab" id="kiosk-tab-mobile" aria-controls="kiosk-panel-mobile" aria-selected="false" tabindex="-1" data-kiosk-tab="mobile" class="kiosk-tab inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined" aria-hidden="true">smartphone</span>
+            <span class="font-label text-label-lg">{{fich.tabMobile}}</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+
+          <!-- Izquierda: tarjeta del trabajador y último registro -->
+          <div class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg shadow-sm">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h3 class="font-headline text-title-lg text-light-on-surface">{{fich.cardTitle}}</h3>
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-surface-variant font-label text-label-sm text-light-primary">{{fich.cardBadge}}</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant">{{fich.cardText}}</p>
+
+              <!-- Réplica de la tarjeta personal -->
+              <div class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                  <div class="w-12 h-12 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-title-md shrink-0" aria-hidden="true">MD</div>
+                  <div>
+                    <div class="font-headline text-title-md text-light-on-surface">Marie Dupont</div>
+                    <div class="font-body text-body-sm text-light-on-surface-variant">Kraken Components · {{dep.instalacion}}</div>
+                  </div>
+                </div>
+                <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-md flex flex-col items-center gap-gutter-xs">
+                  <svg width="210" height="48" viewBox="0 0 210 48" fill="none" role="img" aria-label="{{attr:fich.barcodeAria}}" class="max-w-full h-auto">
+                    <g class="fill-light-on-surface">
+                      <rect x="4" y="2" width="4" height="44"/><rect x="11" y="2" width="2" height="44"/><rect x="16" y="2" width="6" height="44"/><rect x="26" y="2" width="2" height="44"/>
+                      <rect x="32" y="2" width="4" height="44"/><rect x="40" y="2" width="7" height="44"/><rect x="51" y="2" width="3" height="44"/><rect x="58" y="2" width="2" height="44"/>
+                      <rect x="64" y="2" width="5" height="44"/><rect x="73" y="2" width="3" height="44"/><rect x="80" y="2" width="6" height="44"/><rect x="90" y="2" width="2" height="44"/>
+                      <rect x="96" y="2" width="4" height="44"/><rect x="104" y="2" width="6" height="44"/><rect x="114" y="2" width="2" height="44"/><rect x="120" y="2" width="5" height="44"/>
+                      <rect x="129" y="2" width="3" height="44"/><rect x="136" y="2" width="7" height="44"/><rect x="147" y="2" width="2" height="44"/><rect x="153" y="2" width="4" height="44"/>
+                      <rect x="161" y="2" width="3" height="44"/><rect x="168" y="2" width="6" height="44"/><rect x="178" y="2" width="2" height="44"/><rect x="184" y="2" width="5" height="44"/>
+                      <rect x="193" y="2" width="3" height="44"/><rect x="200" y="2" width="5" height="44"/>
+                    </g>
+                  </svg>
+                  <span class="font-mono text-mono-sm text-light-on-surface tracking-widest">H B C D N 6 S C 3 C 7 N</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Registro simulado -->
+            <div class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-md text-light-on-surface">{{fich.lastLog}}</span>
+                <span id="kiosk-status-pill" class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">{{fich.ready}}</span>
+              </div>
+              <div id="kiosk-log-box" role="status" aria-live="polite" class="rounded bg-light-surface-container-low px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">{{fich.logInitial}}</div>
+            </div>
+          </div>
+
+          <!-- Derecha: terminal / dispositivo simulado -->
+          <div class="lg:col-span-7 bg-light-inverse-surface text-light-inverse-on-surface rounded-lg p-gutter-lg shadow-lg flex flex-col justify-between min-h-[460px]">
+            <div class="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-dark-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-dark-primary" aria-hidden="true"></span>
+                <span class="font-headline text-title-md text-light-inverse-on-surface">Kraken <span class="text-dark-primary">Terminal</span></span>
+              </div>
+              <div class="text-right tabular-nums">
+                <div class="font-mono text-title-lg text-light-inverse-on-surface"><span id="kiosk-hora">16:34</span><span id="kiosk-seg" class="text-dark-on-surface-variant text-body-sm">04</span></div>
+                <div id="kiosk-fecha" class="font-body text-body-sm text-dark-on-surface-variant first-letter:uppercase">{{fich.date}}</div>
+              </div>
+            </div>
+
+            <!-- Panel: QR -->
+            <div id="kiosk-panel-qr" role="tabpanel" aria-labelledby="kiosk-tab-qr" class="kiosk-panel flex-1 flex flex-col items-center justify-center gap-gutter-lg py-gutter-xl">
+              <p class="font-headline text-title-lg text-light-inverse-on-surface text-center">{{fich.qrPrompt}}</p>
+              <div class="p-gutter-md rounded-md bg-light-surface-container-lowest">
+                <svg width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-label="{{attr:fich.qrAria}}">
+                  <rect x="8" y="8" width="36" height="36" rx="4" stroke="#0D1B26" stroke-width="6"/><rect x="20" y="20" width="12" height="12" fill="#007F80"/>
+                  <rect x="84" y="8" width="36" height="36" rx="4" stroke="#0D1B26" stroke-width="6"/><rect x="96" y="20" width="12" height="12" fill="#007F80"/>
+                  <rect x="8" y="84" width="36" height="36" rx="4" stroke="#0D1B26" stroke-width="6"/><rect x="20" y="96" width="12" height="12" fill="#007F80"/>
+                  <rect x="54" y="12" width="8" height="8" fill="#0D1B26"/><rect x="68" y="12" width="8" height="8" fill="#0D1B26"/><rect x="54" y="28" width="14" height="8" fill="#0D1B26"/>
+                  <rect x="12" y="54" width="16" height="8" fill="#0D1B26"/><rect x="36" y="54" width="12" height="12" fill="#007F80"/><rect x="56" y="54" width="16" height="16" fill="#0D1B26"/>
+                  <rect x="80" y="54" width="12" height="8" fill="#0D1B26"/><rect x="102" y="54" width="18" height="12" fill="#0D1B26"/><rect x="56" y="80" width="8" height="16" fill="#0D1B26"/>
+                  <rect x="72" y="84" width="18" height="8" fill="#007F80"/><rect x="98" y="80" width="22" height="14" fill="#0D1B26"/><rect x="56" y="106" width="22" height="12" fill="#0D1B26"/>
+                  <rect x="88" y="104" width="12" height="14" fill="#0D1B26"/><rect x="108" y="106" width="12" height="12" fill="#007F80"/>
+                </svg>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-gutter-md">
+                <span class="inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-full border border-dark-primary bg-dark-surface-container text-dark-primary font-label text-label-md">
+                  <span class="inline-block w-2 h-2 rounded-full bg-dark-primary" aria-hidden="true"></span>{{fich.qrActive}}
+                </span>
+                <button type="button" data-checkin="{{attr:js.checkinQr}}" class="px-gutter-md py-1.5 rounded-full bg-dark-primary text-dark-on-primary font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">{{fich.qrBtn}}</button>
+              </div>
+            </div>
+
+            <!-- Panel: código de barras -->
+            <div id="kiosk-panel-barcode" role="tabpanel" aria-labelledby="kiosk-tab-barcode" class="kiosk-panel hidden flex-1 flex flex-col items-center justify-center gap-gutter-lg py-gutter-xl">
+              <p class="font-headline text-title-lg text-light-inverse-on-surface text-center">{{fich.barPrompt}}</p>
+              <div class="px-gutter-xl py-gutter-lg rounded-md bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center">
+                <svg width="180" height="72" viewBox="0 0 180 72" fill="none" aria-hidden="true">
+                  <rect x="8" y="4" width="8" height="64" fill="#FFFFFF"/><rect x="24" y="4" width="5" height="64" fill="#FFFFFF"/><rect x="38" y="4" width="10" height="64" fill="#FFFFFF"/>
+                  <rect x="58" y="4" width="6" height="64" fill="#2EE6D6"/><rect x="74" y="4" width="12" height="64" fill="#00A3A3"/><rect x="96" y="4" width="8" height="64" fill="#2EE6D6"/>
+                  <rect x="114" y="4" width="6" height="64" fill="#FFFFFF"/><rect x="130" y="4" width="10" height="64" fill="#FFFFFF"/><rect x="150" y="4" width="5" height="64" fill="#FFFFFF"/>
+                  <rect x="164" y="4" width="8" height="64" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-gutter-md">
+                <span class="inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-full border border-dark-primary bg-dark-surface-container text-dark-primary font-label text-label-md">
+                  <span class="inline-block w-2 h-2 rounded-full bg-dark-primary" aria-hidden="true"></span>{{fich.barActive}}
+                </span>
+                <button type="button" data-checkin="{{attr:js.checkinBar}}" class="px-gutter-md py-1.5 rounded-full bg-dark-primary text-dark-on-primary font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">{{fich.barBtn}}</button>
+              </div>
+            </div>
+
+            <!-- Panel: teclado PIN -->
+            <div id="kiosk-panel-pin" role="tabpanel" aria-labelledby="kiosk-tab-pin" class="kiosk-panel hidden flex-1 flex flex-col items-center justify-center gap-gutter-md py-gutter-md">
+              <p class="font-headline text-title-lg text-light-inverse-on-surface">{{fich.pinPrompt}}</p>
+              <div class="flex items-center gap-gutter-md py-2" aria-hidden="true">
+                <span class="pin-dot w-3.5 h-3.5 rounded-full border border-dark-outline"></span>
+                <span class="pin-dot w-3.5 h-3.5 rounded-full border border-dark-outline"></span>
+                <span class="pin-dot w-3.5 h-3.5 rounded-full border border-dark-outline"></span>
+                <span class="pin-dot w-3.5 h-3.5 rounded-full border border-dark-outline"></span>
+              </div>
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <button type="button" data-pin="1" class="w-14 h-14 rounded-full bg-dark-surface-container-high text-dark-on-surface font-headline text-title-lg hover:bg-dark-primary hover:text-dark-on-primary transition-colors duration-state-change">1</button>
+                <button type="button" data-pin="2" class="w-14 h-14 rounded-full bg-dark-surface-container-high text-dark-on-surface font-headline text-title-lg hover:bg-dark-primary hover:text-dark-on-primary transition-colors duration-state-change">2</button>
+                <button type="button" data-pin="3" class="w-14 h-14 rounded-full bg-dark-surface-container-high text-dark-on-surface font-headline text-title-lg hover:bg-dark-primary hover:text-dark-on-primary transition-colors duration-state-change">3</button>
+                <button type="button" data-pin="4" class="w-14 h-14 rounded-full bg-dark-surface-container-high text-dark-on-surface font-headline text-title-lg hover:bg-dark-primary hover:text-dark-on-primary transition-colors duration-state-change">4</button>
+                <button type="button" data-pin="5" class="w-14 h-14 rounded-full bg-dark-surface-container-high text-dark-on-surface font-headline text-title-lg hover:bg-dark-primary hover:text-dark-on-primary transition-colors duration-state-change">5</button>
+                <button type="button" data-pin="6" class="w-14 h-14 rounded-full bg-dark-surface-container-high text-dark-on-surface font-headline text-title-lg hover:bg-dark-primary hover:text-dark-on-primary transition-colors duration-state-change">6</button>
+                <button type="button" data-pin="7" class="w-14 h-14 rounded-full bg-dark-surface-container-high text-dark-on-surface font-headline text-title-lg hover:bg-dark-primary hover:text-dark-on-primary transition-colors duration-state-change">7</button>
+                <button type="button" data-pin="8" class="w-14 h-14 rounded-full bg-dark-surface-container-high text-dark-on-surface font-headline text-title-lg hover:bg-dark-primary hover:text-dark-on-primary transition-colors duration-state-change">8</button>
+                <button type="button" data-pin="9" class="w-14 h-14 rounded-full bg-dark-surface-container-high text-dark-on-surface font-headline text-title-lg hover:bg-dark-primary hover:text-dark-on-primary transition-colors duration-state-change">9</button>
+                <button type="button" data-pin="borrar-todo" aria-label="{{attr:fich.pinClear}}" class="w-14 h-14 rounded-full text-dark-on-surface-variant font-label text-label-lg hover:text-dark-on-surface">C</button>
+                <button type="button" data-pin="0" class="w-14 h-14 rounded-full bg-dark-surface-container-high text-dark-on-surface font-headline text-title-lg hover:bg-dark-primary hover:text-dark-on-primary transition-colors duration-state-change">0</button>
+                <button type="button" data-pin="borrar" aria-label="{{attr:fich.pinBack}}" class="w-14 h-14 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+                  <span class="material-symbols-outlined" aria-hidden="true">backspace</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel: móvil con GPS -->
+            <div id="kiosk-panel-mobile" role="tabpanel" aria-labelledby="kiosk-tab-mobile" class="kiosk-panel hidden flex-1 flex items-center justify-center py-gutter-md">
+              <div class="w-full max-w-xs rounded-xl bg-dark-surface-container border border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between">
+                  <span class="font-headline text-title-md text-light-inverse-on-surface">{{fich.mobTitle}}</span>
+                  <span class="inline-flex items-center gap-1 text-dark-primary font-mono text-mono-sm">
+                    <span class="material-symbols-outlined" aria-hidden="true">my_location</span>GPS 13 m
+                  </span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="mobile-obra" class="font-label text-label-sm text-dark-on-surface-variant">{{fich.mobObra}}</label>
+                  <select id="mobile-obra" class="w-full rounded bg-dark-surface-container-high border-dark-outline-variant text-dark-on-surface font-body text-body-sm py-2 px-3">
+                    <option>OB-2026-001 · {{obra.1}}</option>
+                    <option>OB-2026-002 · {{obra.2}}</option>
+                  </select>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="mobile-cliente" class="font-label text-label-sm text-dark-on-surface-variant">{{fich.mobCliente}}</label>
+                  <select id="mobile-cliente" class="w-full rounded bg-dark-surface-container-high border-dark-outline-variant text-dark-on-surface font-body text-body-sm py-2 px-3">
+                    <option>Construcciones Ruiz S.L.</option>
+                    <option>Bâtiment Durand SARL</option>
+                  </select>
+                </div>
+                <button type="button" data-checkin="{{attr:js.checkinMobIn}}" class="w-full py-3 rounded bg-light-success text-light-on-success font-label text-label-lg flex items-center justify-center gap-gutter-sm hover:opacity-95 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined" aria-hidden="true">login</span>{{fich.mobIn}}
+                </button>
+                <button type="button" data-checkin="{{attr:js.checkinMobOut}}" class="w-full py-2.5 rounded bg-dark-surface-container-high text-dark-on-surface-variant font-label text-label-md flex items-center justify-center gap-gutter-sm hover:text-dark-on-surface transition-colors duration-state-change">
+                  <span class="material-symbols-outlined" aria-hidden="true">logout</span>{{fich.mobOut}}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2. Planificación del personal ===== -->
+    <section id="planificacion" class="bg-light-surface-container-low py-section-lg border-b border-light-outline-variant" aria-labelledby="plan-titulo">
+      <div class="max-w-7xl mx-auto px-page-margin">
+        <div class="max-w-3xl mx-auto text-center mb-gutter-xl flex flex-col gap-gutter-sm">
+          <h2 id="plan-titulo" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface text-balance">{{plan.title}}</h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">{{plan.lead}}</p>
+        </div>
+
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-md overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md bg-light-surface">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="px-gutter-md py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface">{{mes.dic2026}}</span>
+                <span class="px-gutter-sm py-1.5 rounded bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">{{plan.today}}</span>
+              </div>
+              <div class="inline-flex items-center p-1 rounded bg-light-surface-container-low border border-light-outline-variant" role="group" aria-label="{{attr:plan.modeAria}}">
+                <button type="button" data-plan-modo="tareas" aria-pressed="true" class="px-3 py-1 rounded-sm bg-light-primary text-light-on-primary font-label text-label-sm">{{plan.tasks}}</button>
+                <button type="button" data-plan-modo="turnos" aria-pressed="false" class="px-3 py-1 rounded-sm text-light-on-surface-variant font-label text-label-sm">{{plan.shifts}}</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-md tabular-nums">
+              <span id="plan-summary" class="font-label text-label-md text-light-on-surface" aria-live="polite">{{js.planTareas}}</span>
+              <div class="hidden xl:flex items-center gap-gutter-sm font-label text-label-sm text-light-on-surface-variant">
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-light-primary"></span>{{tipo.instalacion}} 20</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-light-tertiary"></span>{{tipo.mantenimiento}} 6</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-light-secondary"></span>{{tipo.visita}} 4</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Equipo -->
+            <aside class="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-gutter-md" aria-label="{{attr:plan.team}}">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h3 class="font-headline text-title-md text-light-on-surface">{{plan.team}}</h3>
+                <button type="button" id="plan-asignar" class="px-gutter-sm py-1 rounded bg-light-inverse-surface text-light-inverse-on-surface font-label text-label-sm hover:opacity-90">{{plan.assign}}</button>
+              </div>
+              <div class="flex flex-wrap gap-gutter-xs">
+                <span class="px-2.5 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface">{{plan.teamA}}</span>
+                <span class="px-2.5 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface">{{plan.teamElite}}</span>
+              </div>
+              <ul class="flex flex-col gap-gutter-sm tabular-nums">
+                <li class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-7 h-7 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center font-label text-label-sm shrink-0" aria-hidden="true">LN</span>
+                      <div class="min-w-0">
+                        <div class="font-label text-label-md text-light-on-surface truncate">Lucía Nueva Prieto</div>
+                        <div class="font-body text-body-sm text-light-on-surface-variant truncate">{{dep.compras}}</div>
+                      </div>
+                    </div>
+                    <span class="font-mono text-mono-sm text-light-on-surface shrink-0">48 h</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="w-2/5 h-1.5 rounded-full bg-light-primary"></div></div>
+                </li>
+                <li class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-7 h-7 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center font-label text-label-sm shrink-0" aria-hidden="true">MD</span>
+                      <div class="min-w-0">
+                        <div class="font-label text-label-md text-light-on-surface truncate">Marie Dupont</div>
+                        <div class="font-body text-body-sm text-light-on-surface-variant truncate">{{tipo.mantenimiento}}</div>
+                      </div>
+                    </div>
+                    <span class="font-mono text-mono-sm text-light-on-surface shrink-0">30 h</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="w-1/4 h-1.5 rounded-full bg-light-primary"></div></div>
+                </li>
+                <li class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-7 h-7 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center font-label text-label-sm shrink-0" aria-hidden="true">PO</span>
+                      <div class="min-w-0">
+                        <div class="font-label text-label-md text-light-on-surface truncate">Pedro Obrero Ruiz</div>
+                        <div class="font-body text-body-sm text-light-on-surface-variant truncate">{{dep.instalaciones}}</div>
+                      </div>
+                    </div>
+                    <span class="font-mono text-mono-sm text-light-on-surface shrink-0">84 h</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="w-4/5 h-1.5 rounded-full bg-light-primary"></div></div>
+                </li>
+              </ul>
+            </aside>
+
+            <!-- Cuadrante semanal -->
+            <div class="lg:col-span-9 p-gutter-md bg-light-surface-container-lowest flex flex-col gap-gutter-sm">
+              <div class="hidden md:grid grid-cols-7 gap-gutter-xs text-center font-label text-label-sm text-light-on-surface-variant pb-1" aria-hidden="true">
+                <div>{{dia.lun}}</div><div>{{dia.mar}}</div><div>{{dia.mie}}</div><div>{{dia.jue}}</div><div>{{dia.vie}}</div><div>{{dia.sab}}</div><div>{{dia.dom}}</div>
+              </div>
+
+              <!-- Semana 7–13 dic -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-gutter-xs tabular-nums">
+                <div class="rounded border border-light-outline-variant bg-light-surface p-2 min-h-[120px] flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between"><span class="font-label text-label-sm text-light-on-surface">7</span><span class="font-mono text-mono-sm text-light-on-surface-variant">14 h</span></div>
+                  <div class="rounded-sm bg-light-surface-variant px-2 py-1 font-body text-body-sm text-light-on-surface">08:00–14:00 · Pedro</div>
+                  <div class="rounded-sm bg-light-warning-container px-2 py-1 font-body text-body-sm text-light-on-warning-container">08:00–16:00 · Lucía</div>
+                </div>
+                <div class="rounded border border-light-outline-variant bg-light-surface p-2 min-h-[120px] flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between"><span class="font-label text-label-sm text-light-on-surface">8</span><span class="font-mono text-mono-sm text-light-on-surface-variant">10 h</span></div>
+                  <div class="rounded-sm bg-light-surface-variant px-2 py-1 font-body text-body-sm text-light-on-surface">08:00–14:00 · Pedro</div>
+                  <div class="rounded-sm bg-light-warning-container px-2 py-1 font-body text-body-sm text-light-on-warning-container">09:00–13:00 · Marie</div>
+                </div>
+                <div class="rounded border border-light-outline-variant bg-light-surface p-2 min-h-[120px] flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between"><span class="font-label text-label-sm text-light-on-surface">9</span><span class="font-mono text-mono-sm text-light-on-surface-variant">17 h</span></div>
+                  <div class="rounded-sm bg-light-surface-variant px-2 py-1 font-body text-body-sm text-light-on-surface">08:00–14:00 · Pedro</div>
+                  <div class="rounded-sm bg-light-warning-container px-2 py-1 font-body text-body-sm text-light-on-warning-container">08:00–16:00 · Lucía</div>
+                </div>
+                <div class="rounded border border-light-outline-variant bg-light-surface p-2 min-h-[120px] flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between"><span class="font-label text-label-sm text-light-on-surface">10</span><span class="font-mono text-mono-sm text-light-on-surface-variant">10 h</span></div>
+                  <div class="rounded-sm bg-light-surface-variant px-2 py-1 font-body text-body-sm text-light-on-surface">08:00–14:00 · Pedro</div>
+                  <div class="rounded-sm bg-light-warning-container px-2 py-1 font-body text-body-sm text-light-on-warning-container">09:00–13:00 · Marie</div>
+                </div>
+                <div id="plan-day-11" class="rounded border-2 border-light-primary bg-light-surface-container-lowest p-2 min-h-[120px] flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between"><span class="font-label text-label-sm text-light-primary">11 ({{plan.today}})</span><span class="font-mono text-mono-sm text-light-primary">26 h</span></div>
+                  <div class="rounded-sm bg-light-surface-variant px-2 py-1 font-body text-body-sm text-light-on-surface">08:00–14:00 · Pedro</div>
+                  <div class="rounded-sm bg-light-warning-container px-2 py-1 font-body text-body-sm text-light-on-warning-container">08:00–16:00 · Lucía</div>
+                </div>
+                <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-2 min-h-[120px] flex flex-col justify-between">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">12</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">{{plan.weekend}}</span>
+                </div>
+                <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-2 min-h-[120px] flex flex-col justify-between">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">13</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">{{plan.weekend}}</span>
+                </div>
+              </div>
+
+              <!-- Semana 14–20 dic (con vacaciones) -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-gutter-xs tabular-nums">
+                <div class="rounded border border-light-outline-variant bg-light-surface p-2 min-h-[104px] flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between"><span class="font-label text-label-sm text-light-on-surface">14</span><span class="font-mono text-mono-sm text-light-on-surface-variant">13 h</span></div>
+                  <div class="rounded-sm bg-light-secondary-container px-2 py-1 font-body text-body-sm text-light-on-secondary-container truncate">Marie · {{plan.vacation}}</div>
+                  <div class="rounded-sm bg-light-surface-variant px-2 py-1 font-body text-body-sm text-light-on-surface">08:00–14:00 · Pedro</div>
+                </div>
+                <div class="rounded border border-light-outline-variant bg-light-surface p-2 min-h-[104px] flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between"><span class="font-label text-label-sm text-light-on-surface">15</span><span class="font-mono text-mono-sm text-light-on-surface-variant">14 h</span></div>
+                  <div class="rounded-sm bg-light-secondary-container px-2 py-1 font-body text-body-sm text-light-on-secondary-container truncate">Marie · {{plan.vacation}}</div>
+                  <div class="rounded-sm bg-light-warning-container px-2 py-1 font-body text-body-sm text-light-on-warning-container">08:00–16:00 · Lucía</div>
+                </div>
+                <div class="rounded border border-light-outline-variant bg-light-surface p-2 min-h-[104px] flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between"><span class="font-label text-label-sm text-light-on-surface">16</span><span class="font-mono text-mono-sm text-light-on-surface-variant">10 h</span></div>
+                  <div class="rounded-sm bg-light-secondary-container px-2 py-1 font-body text-body-sm text-light-on-secondary-container truncate">Marie · {{plan.vacation}}</div>
+                  <div class="rounded-sm bg-light-surface-variant px-2 py-1 font-body text-body-sm text-light-on-surface">08:00–14:00 · Pedro</div>
+                </div>
+                <div class="rounded border border-light-outline-variant bg-light-surface p-2 min-h-[104px] flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between"><span class="font-label text-label-sm text-light-on-surface">17</span><span class="font-mono text-mono-sm text-light-on-surface-variant">0 h</span></div>
+                  <div class="rounded-sm bg-light-secondary-container px-2 py-1 font-body text-body-sm text-light-on-secondary-container truncate">Marie · {{plan.vacation}}</div>
+                </div>
+                <div class="rounded border border-light-outline-variant bg-light-surface p-2 min-h-[104px] flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between"><span class="font-label text-label-sm text-light-on-surface">18</span><span class="font-mono text-mono-sm text-light-on-surface-variant">0 h</span></div>
+                  <div class="rounded-sm bg-light-secondary-container px-2 py-1 font-body text-body-sm text-light-on-secondary-container truncate">Marie · {{plan.vacation}}</div>
+                </div>
+                <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-2 min-h-[104px] flex flex-col justify-between">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">19</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">{{plan.free}}</span>
+                </div>
+                <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-2 min-h-[104px] flex flex-col justify-between">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">20</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">{{plan.free}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 3. El programa: control horario, calendario, festivos y equipos ===== -->
+    <section id="programa" class="bg-light-surface py-section-lg border-b border-light-outline-variant" aria-labelledby="programa-titulo">
+      <div class="max-w-7xl mx-auto px-page-margin">
+        <div class="max-w-3xl mx-auto text-center mb-gutter-xl flex flex-col gap-gutter-sm">
+          <h2 id="programa-titulo" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface text-balance">{{prog.title}}</h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">{{prog.lead}}</p>
+        </div>
+
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-md overflow-hidden">
+          <!-- Barra superior de la aplicación simulada -->
+          <div class="bg-light-inverse-surface text-light-inverse-on-surface px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <span class="font-headline text-title-md text-light-inverse-on-surface">Kraken <span class="text-dark-primary">Components</span></span>
+              <div role="tablist" aria-label="{{attr:prog.tabsAria}}" class="flex flex-wrap items-center gap-gutter-xs">
+                <button type="button" role="tab" id="app-tab-control" aria-controls="app-panel-control" aria-selected="true" data-app-tab="control" class="app-tab px-gutter-md py-1.5 rounded bg-dark-surface-container-high text-dark-primary font-label text-label-md">{{prog.tab1}}</button>
+                <button type="button" role="tab" id="app-tab-calendario" aria-controls="app-panel-calendario" aria-selected="false" tabindex="-1" data-app-tab="calendario" class="app-tab px-gutter-md py-1.5 rounded text-dark-on-surface-variant hover:text-light-inverse-on-surface font-label text-label-md">{{prog.tab2}}</button>
+                <button type="button" role="tab" id="app-tab-festivos" aria-controls="app-panel-festivos" aria-selected="false" tabindex="-1" data-app-tab="festivos" class="app-tab px-gutter-md py-1.5 rounded text-dark-on-surface-variant hover:text-light-inverse-on-surface font-label text-label-md">{{prog.tab3}}</button>
+                <button type="button" role="tab" id="app-tab-equipos" aria-controls="app-panel-equipos" aria-selected="false" tabindex="-1" data-app-tab="equipos" class="app-tab px-gutter-md py-1.5 rounded text-dark-on-surface-variant hover:text-light-inverse-on-surface font-label text-label-md">{{prog.tab4}}</button>
+              </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-gutter-sm font-label text-label-sm text-dark-on-surface-variant">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-dark-surface-container text-dark-on-surface">{{prog.langBadge}}</span>
+              <span>Jose Mari</span>
+            </div>
+          </div>
+
+          <!-- Panel 1: Control horario -->
+          <div id="app-panel-control" role="tabpanel" aria-labelledby="app-tab-control" class="app-panel p-gutter-lg flex flex-col gap-gutter-lg">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div>
+                <h3 class="font-headline text-headline-md text-light-on-surface">{{prog.p1Title}}</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant">{{prog.p1Sub}}</p>
+              </div>
+              <div class="inline-flex items-center gap-gutter-xs p-1 rounded bg-light-surface-container-low border border-light-outline-variant">
+                <span class="px-3 py-1 rounded-sm font-label text-label-sm text-light-on-surface-variant">{{prog.week}}</span>
+                <span class="px-3 py-1 rounded-sm bg-light-inverse-surface text-light-inverse-on-surface font-label text-label-sm">{{prog.month}}</span>
+                <span class="px-3 py-1 rounded-sm font-label text-label-sm text-light-on-surface-variant">{{prog.year}}</span>
+              </div>
+            </div>
+
+            <dl class="grid grid-cols-2 md:grid-cols-5 gap-gutter-md">
+              <div class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col-reverse">
+                <dt class="font-body text-body-sm text-light-on-surface-variant">{{prog.kWorkers}}</dt>
+                <dd class="font-headline text-headline-md text-light-on-surface tabular-nums">11</dd>
+              </div>
+              <div class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col-reverse">
+                <dt class="font-body text-body-sm text-light-on-surface-variant">{{prog.kWorked}}</dt>
+                <dd class="font-headline text-headline-md text-light-on-surface tabular-nums">21,43 h</dd>
+              </div>
+              <div class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col-reverse">
+                <dt class="font-body text-body-sm text-light-on-surface-variant">{{prog.kExtra}}</dt>
+                <dd class="font-headline text-headline-md text-light-on-surface tabular-nums">0 h</dd>
+              </div>
+              <div class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col-reverse">
+                <dt class="font-body text-body-sm text-light-on-surface-variant">{{prog.kYear}}</dt>
+                <dd class="font-headline text-headline-md text-light-on-surface tabular-nums">33,43 h</dd>
+              </div>
+              <div class="col-span-2 md:col-span-1 rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col-reverse">
+                <dt class="font-body text-body-sm text-light-on-surface-variant">{{prog.kVac}}</dt>
+                <dd class="font-headline text-headline-md text-light-on-surface tabular-nums">6 / 280</dd>
+              </div>
+            </dl>
+
+            <div class="overflow-x-auto border border-light-outline-variant rounded-md">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">{{prog.thWorker}}</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">{{prog.thTarget}}</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">{{prog.thWorked}}</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">{{prog.thBalance}}</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">{{prog.thVacLeft}}</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">{{prog.thDaysOff}}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant tabular-nums">
+                  <tr class="hover:bg-light-surface-container-low">
+                    <td class="px-gutter-md py-3">
+                      <div class="font-label text-label-lg text-light-on-surface">Ana Admin Gómez</div>
+                      <div class="font-body text-body-sm text-light-on-surface-variant">{{dep.admin}}</div>
+                    </td>
+                    <td class="px-gutter-md py-3 font-body text-body-md">130 h</td>
+                    <td class="px-gutter-md py-3 font-body text-body-md">21,43 h</td>
+                    <td class="px-gutter-md py-3 font-label text-label-md text-light-error">-108,57</td>
+                    <td class="px-gutter-md py-3 font-body text-body-md">21,5 / 25,5</td>
+                    <td class="px-gutter-md py-3 font-body text-body-sm text-light-on-surface-variant">{{prog.daysOff1}}</td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low">
+                    <td class="px-gutter-md py-3">
+                      <div class="font-label text-label-lg text-light-on-surface">Carlos Demo</div>
+                      <div class="font-body text-body-sm text-light-on-surface-variant">{{dep.instalacion}}</div>
+                    </td>
+                    <td class="px-gutter-md py-3 font-body text-body-md">169 h</td>
+                    <td class="px-gutter-md py-3 font-body text-body-md">48,00 h</td>
+                    <td class="px-gutter-md py-3 font-label text-label-md text-light-error">-121,00</td>
+                    <td class="px-gutter-md py-3 font-body text-body-md">25,5 / 25,5</td>
+                    <td class="px-gutter-md py-3 font-body text-body-sm text-light-on-surface-variant">{{prog.daysOff0}}</td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low">
+                    <td class="px-gutter-md py-3">
+                      <div class="font-label text-label-lg text-light-on-surface">Marie Dupont</div>
+                      <div class="font-body text-body-sm text-light-on-surface-variant">{{prog.teamZ}} · {{fich.mobObra}}</div>
+                    </td>
+                    <td class="px-gutter-md py-3 font-body text-body-md">130 h</td>
+                    <td class="px-gutter-md py-3 font-body text-body-md">64,50 h</td>
+                    <td class="px-gutter-md py-3 font-label text-label-md text-light-primary">+2,50</td>
+                    <td class="px-gutter-md py-3 font-body text-body-md">21,5 / 25,5</td>
+                    <td class="px-gutter-md py-3 font-body text-body-sm text-light-on-surface-variant">{{prog.daysOff1}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel 2: Calendario por turnos -->
+          <div id="app-panel-calendario" role="tabpanel" aria-labelledby="app-tab-calendario" class="app-panel hidden p-gutter-lg flex flex-col gap-gutter-lg">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div>
+                <h3 class="font-headline text-headline-md text-light-on-surface">{{prog.p2Title}}</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant">{{prog.p2Sub}}</p>
+              </div>
+              <span class="px-gutter-md py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">{{prog.closeMonth}}</span>
+            </div>
+            <dl class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md tabular-nums">
+              <div class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col-reverse">
+                <dt class="font-body text-body-sm text-light-on-surface-variant">{{prog.cMonth}}</dt>
+                <dd class="font-headline text-headline-md text-light-on-surface">99 h</dd>
+              </div>
+              <div class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col-reverse">
+                <dt class="font-body text-body-sm text-light-on-surface-variant">{{prog.cPending}}</dt>
+                <dd class="font-headline text-headline-md text-light-error">-99 h</dd>
+              </div>
+              <div class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col-reverse">
+                <dt class="font-body text-body-sm text-light-on-surface-variant">{{prog.cDaysDetail}}</dt>
+                <dd class="font-headline text-headline-md text-light-on-surface">{{prog.cDays}}</dd>
+              </div>
+            </dl>
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-gutter-sm tabular-nums">
+              <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-3 min-h-[84px] flex flex-col justify-between">
+                <span class="font-label text-label-sm text-light-on-surface">1 {{dia.mar}}</span><span class="font-label text-label-sm text-light-secondary">{{prog.sick}}</span>
+              </div>
+              <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-3 min-h-[84px] flex flex-col justify-between">
+                <span class="font-label text-label-sm text-light-on-surface">2 {{dia.mie}}</span><span class="font-label text-label-sm text-light-secondary">{{prog.sick}}</span>
+              </div>
+              <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-3 min-h-[84px] flex flex-col justify-between">
+                <span class="font-label text-label-sm text-light-on-surface">3 {{dia.jue}}</span><span class="font-label text-label-sm text-light-secondary">{{prog.sick}}</span>
+              </div>
+              <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-3 min-h-[84px] flex flex-col justify-between">
+                <span class="font-label text-label-sm text-light-on-surface">4 {{dia.vie}}</span><span class="font-label text-label-sm text-light-secondary">{{prog.sick}}</span>
+              </div>
+              <div class="rounded border border-light-outline-variant bg-light-surface p-3 min-h-[84px] flex flex-col justify-between">
+                <span class="font-label text-label-sm text-light-on-surface-variant">5 {{dia.sab}}</span><span class="font-body text-body-sm text-light-on-surface-variant">{{plan.free}}</span>
+              </div>
+              <div class="rounded border border-light-error bg-light-error-container p-3 min-h-[84px] flex flex-col justify-between">
+                <span class="font-label text-label-sm text-light-on-error-container">6 {{dia.dom}}</span><span class="font-label text-label-sm text-light-on-error-container">{{prog.holiday}}</span>
+              </div>
+              <div class="col-span-2 rounded border border-light-outline-variant bg-light-surface-container-lowest p-3 min-h-[84px] flex flex-col justify-between">
+                <span class="font-label text-label-md text-light-on-surface">{{prog.weekRange}}</span>
+                <span class="font-body text-body-sm text-light-error">{{prog.weekTarget}}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: Festivos y vacaciones -->
+          <div id="app-panel-festivos" role="tabpanel" aria-labelledby="app-tab-festivos" class="app-panel hidden p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div>
+                <h3 class="font-headline text-headline-md text-light-on-surface">{{prog.p3Title}}</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant">{{prog.p3Sub}}</p>
+              </div>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-light-inverse-surface text-light-inverse-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined" aria-hidden="true">download</span>{{prog.importHolidays}}
+              </span>
+            </div>
+            <ul class="divide-y divide-light-outline-variant border border-light-outline-variant rounded-md">
+              <li class="px-gutter-md py-3 flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface">{{prog.h1}}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">{{prog.official}}</span>
+              </li>
+              <li class="px-gutter-md py-3 flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface">{{prog.h2}}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">{{prog.official}}</span>
+              </li>
+              <li class="px-gutter-md py-3 flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface">{{prog.h3}}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">{{plan.weekend}}</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Panel 4: Equipos -->
+          <div id="app-panel-equipos" role="tabpanel" aria-labelledby="app-tab-equipos" class="app-panel hidden p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div>
+                <h3 class="font-headline text-headline-md text-light-on-surface">{{prog.p4Title}}</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant">{{prog.p4Sub}}</p>
+              </div>
+              <span class="px-gutter-md py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">{{prog.newTeam}}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <div class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <span class="font-headline text-title-lg text-light-on-surface">{{prog.teamZ}}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">{{prog.people4}}</span>
+                </div>
+                <div class="flex flex-wrap gap-gutter-sm">
+                  <span class="px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm">Ana Admin Gómez</span>
+                  <span class="px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm">Carlos Demo</span>
+                  <span class="px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm">Laura Demo</span>
+                  <span class="px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm">Luis Demo</span>
+                </div>
+              </div>
+              <div class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-gutter-sm">
+                <span class="font-headline text-title-lg text-light-on-surface">{{prog.noTeam}}</span>
+                <div class="flex flex-wrap gap-gutter-sm">
+                  <span class="px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm">Ángel Demo</span>
+                  <span class="px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm">Lucía Nueva Prieto</span>
+                  <span class="px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm">Marie Dupont</span>
+                  <span class="px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm">Pedro Obrero Ruiz</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 4. Solicitud de vacaciones ===== -->
+    <section id="vacaciones" class="bg-light-surface-container-low py-section-lg border-b border-light-outline-variant" aria-labelledby="vac-titulo">
+      <div class="max-w-7xl mx-auto px-page-margin">
+        <div class="max-w-3xl mx-auto text-center mb-gutter-xl flex flex-col gap-gutter-sm">
+          <h2 id="vac-titulo" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface text-balance">{{vac.title}}</h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">{{vac.lead}}</p>
+        </div>
+
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-md p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="inline-flex items-center gap-gutter-xs p-1 rounded bg-light-surface-container-low border border-light-outline-variant">
+              <span class="px-gutter-md py-1.5 rounded-sm bg-light-inverse-surface text-light-inverse-on-surface font-label text-label-md">{{vac.mine}}</span>
+              <span id="vac-pendientes-tab" class="px-gutter-md py-1.5 rounded-sm font-label text-label-md text-light-on-surface-variant">{{vac.pending0}}</span>
+              <span class="px-gutter-md py-1.5 rounded-sm font-label text-label-md text-light-on-surface-variant">{{vac.log}}</span>
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-variant">{{vac.workYear}}</span>
+          </div>
+
+          <dl class="grid grid-cols-2 md:grid-cols-4 gap-gutter-md tabular-nums">
+            <div class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col-reverse">
+              <dt class="font-body text-body-sm text-light-on-surface-variant">{{vac.kTotal}}</dt>
+              <dd class="font-headline text-headline-md text-light-on-surface">25,5</dd>
+            </div>
+            <div class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col-reverse">
+              <dt class="font-body text-body-sm text-light-on-surface-variant">{{vac.kCalendar}}</dt>
+              <dd class="font-headline text-headline-md text-light-on-surface">0</dd>
+            </div>
+            <div class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col-reverse">
+              <dt class="font-body text-body-sm text-light-on-surface-variant">{{vac.kRequested}}</dt>
+              <dd id="vac-kpi-pedidos" class="font-headline text-headline-md text-light-on-surface">0</dd>
+            </div>
+            <div class="rounded-md border-2 border-light-primary bg-light-surface-container-lowest p-gutter-md flex flex-col-reverse">
+              <dt class="font-body text-body-sm text-light-on-surface-variant">{{vac.kLeft}}</dt>
+              <dd id="vac-kpi-quedan" class="font-headline text-headline-md text-light-primary">25,5</dd>
+            </div>
+          </dl>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+            <!-- Formulario de solicitud (demo, no envía nada) -->
+            <form id="vac-form" class="lg:col-span-7 rounded-md border border-light-outline-variant bg-light-surface p-gutter-lg flex flex-col gap-gutter-md">
+              <h3 class="font-headline text-title-lg text-light-on-surface">{{vac.formTitle}}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md tabular-nums">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="vac-start" class="font-label text-label-sm text-light-on-surface-variant">{{vac.first}}</label>
+                  <input id="vac-start" type="text" inputmode="numeric" value="14/12/2026" class="rounded border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-mono-sm text-light-on-surface">
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="vac-end" class="font-label text-label-sm text-light-on-surface-variant">{{vac.last}}</label>
+                  <input id="vac-end" type="text" inputmode="numeric" value="18/12/2026" class="rounded border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-mono-sm text-light-on-surface">
+                </div>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="vac-note" class="font-label text-label-sm text-light-on-surface-variant">{{vac.comment}}</label>
+                <input id="vac-note" type="text" placeholder="{{attr:vac.commentPh}}" value="{{attr:vac.commentVal}}" class="rounded border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface">
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
+                <span class="font-body text-body-sm text-light-on-surface-variant">{{vac.workdays}}</span>
+                <button type="submit" class="inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-inverse-surface transition-colors duration-state-change">
+                  <span class="material-symbols-outlined" aria-hidden="true">event_available</span>{{vac.send}}
+                </button>
+              </div>
+            </form>
+
+            <!-- Mini calendario de diciembre de 2026 -->
+            <div class="lg:col-span-5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-sm tabular-nums">
+              <div class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-2">
+                <div>
+                  <div class="font-headline text-title-md text-light-on-surface">{{vac.calTitle}}</div>
+                  <div class="font-body text-body-sm text-light-on-surface-variant">{{vac.calRange}}</div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-surface-variant font-label text-label-sm text-light-primary">{{mes.dic2026}}</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center font-label text-label-sm py-1 lowercase" aria-hidden="true">
+                <span class="text-light-on-surface-variant">{{dia.lun}}</span><span class="text-light-on-surface-variant">{{dia.mar}}</span><span class="text-light-on-surface-variant">{{dia.mie}}</span>
+                <span class="text-light-on-surface-variant">{{dia.jue}}</span><span class="text-light-on-surface-variant">{{dia.vie}}</span><span class="text-light-error">{{dia.sab}}</span><span class="text-light-error">{{dia.dom}}</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center font-label text-label-md" aria-hidden="true">
+                <span class="py-1.5 text-light-outline">30</span><span class="py-1.5">1</span><span class="py-1.5">2</span><span class="py-1.5">3</span><span class="py-1.5">4</span><span class="py-1.5 text-light-error">5</span><span class="py-1.5 text-light-error">6</span>
+                <span class="py-1.5">7</span><span class="py-1.5">8</span><span class="py-1.5">9</span><span class="py-1.5">10</span><span class="py-1.5 rounded border border-light-outline">11</span><span class="py-1.5 text-light-error">12</span><span class="py-1.5 text-light-error">13</span>
+                <span class="py-1.5 rounded bg-light-primary text-light-on-primary">14</span><span class="py-1.5 rounded bg-light-primary text-light-on-primary">15</span><span class="py-1.5 rounded bg-light-primary text-light-on-primary">16</span><span class="py-1.5 rounded bg-light-primary text-light-on-primary">17</span><span class="py-1.5 rounded bg-light-primary text-light-on-primary">18</span><span class="py-1.5 text-light-error">19</span><span class="py-1.5 text-light-error">20</span>
+              </div>
+              <div class="flex items-center gap-2 pt-1 font-body text-body-sm text-light-on-surface-variant">
+                <span class="w-3 h-3 rounded-sm bg-light-primary inline-block" aria-hidden="true"></span><span>{{vac.thisMonth}}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-light-outline-variant rounded-md">
+            <table class="w-full text-left border-collapse">
+              <caption class="sr-only">{{vac.tableCaption}}</caption>
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-2.5 font-label text-label-md text-light-on-surface-variant">{{vac.thDates}}</th>
+                  <th scope="col" class="px-gutter-md py-2.5 font-label text-label-md text-light-on-surface-variant">{{vac.thDays}}</th>
+                  <th scope="col" class="px-gutter-md py-2.5 font-label text-label-md text-light-on-surface-variant">{{vac.thStatus}}</th>
+                </tr>
+              </thead>
+              <tbody id="vac-tbody" class="divide-y divide-light-outline-variant tabular-nums">
+                <tr>
+                  <td class="px-gutter-md py-3">
+                    <div class="font-label text-label-md text-light-on-surface">{{vac.rowDates}}</div>
+                    <div class="font-body text-body-sm text-light-on-surface-variant">{{vac.rowNote}}</div>
+                  </td>
+                  <td class="px-gutter-md py-3 font-body text-body-md">5</td>
+                  <td class="px-gutter-md py-3"><span class="px-2.5 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm">{{vac.withdrawn}}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 5. Obras, clientes y facturación ===== -->
+    <section id="obras" class="bg-light-surface-container-lowest py-section-lg border-b border-light-outline-variant" aria-labelledby="obras-titulo">
+      <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <h2 id="obras-titulo" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface text-balance">{{obras.title}}</h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">{{obras.lead}}</p>
+          <ul class="flex flex-col gap-gutter-sm pt-gutter-sm">
+            <li class="flex items-start gap-gutter-sm font-body text-body-md text-light-on-surface">
+              <span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">check_circle</span><span>{{obras.li1}}</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm font-body text-body-md text-light-on-surface">
+              <span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">check_circle</span><span>{{obras.li2}}</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm font-body text-body-md text-light-on-surface">
+              <span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">check_circle</span><span>{{obras.li3}}</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm font-body text-body-md text-light-on-surface">
+              <span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">check_circle</span><span>{{obras.li4}}</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <!-- Ficha de obra -->
+          <div class="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-md text-light-primary">OB-2026-001</span>
+                <span class="font-headline text-title-md text-light-on-surface">{{obra.1}}</span>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">{{obras.inProgress}}</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md font-body text-body-sm text-light-on-surface-variant tabular-nums">
+              <span>{{obras.client}}</span>
+              <span>{{obras.hours}}</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="300" aria-valuenow="124" aria-label="{{attr:obras.progressAria}}">
+              <div class="w-2/5 h-2 rounded-full bg-light-primary"></div>
+            </div>
+          </div>
+
+          <!-- Presupuesto -->
+          <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+              <div>
+                <span class="font-label text-label-sm text-light-primary">{{obras.quote}}</span>
+                <div class="font-headline text-title-lg text-light-on-surface">Bâtiment Durand SARL</div>
+              </div>
+              <div class="text-right tabular-nums">
+                <div class="font-label text-label-sm text-light-on-surface-variant">{{obras.total}}</div>
+                <div class="font-headline text-headline-md text-light-on-surface">{{obras.amount}}</div>
+              </div>
+            </div>
+            <ol class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-xs text-center">
+              <li class="p-2 rounded bg-light-surface-container-low font-label text-label-sm text-light-primary">1. {{obras.s1}}</li>
+              <li class="p-2 rounded bg-light-primary text-light-on-primary font-label text-label-sm" aria-current="step">2. {{obras.s2}}</li>
+              <li class="p-2 rounded bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">3. {{obras.s3}}</li>
+              <li class="p-2 rounded bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">4. {{obras.s4}}</li>
+            </ol>
+            <div class="rounded bg-light-surface-container-low p-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm tabular-nums">
+              <div>
+                <div class="font-label text-label-md text-light-on-surface">{{obras.line}}</div>
+                <div class="font-body text-body-sm text-light-on-surface-variant">{{obras.lineSub}}</div>
+              </div>
+              <span class="font-mono text-mono-md text-light-on-surface">{{obras.amount}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 6. Importación desde Excel ===== -->
+    <section id="excel" class="bg-light-surface py-section-lg border-b border-light-outline-variant" aria-labelledby="excel-titulo">
+      <div class="max-w-5xl mx-auto px-page-margin">
+        <div class="text-center mb-gutter-xl flex flex-col gap-gutter-sm">
+          <h2 id="excel-titulo" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface text-balance">{{excel.title}}</h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant max-w-2xl mx-auto text-pretty">{{excel.lead}}</p>
+        </div>
+
+        <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="{{attr:excel.groupAria}}">
+              <button type="button" data-excel="usuarios" aria-pressed="true" class="excel-tab px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">{{excel.users}} (11)</button>
+              <button type="button" data-excel="clientes" aria-pressed="false" class="excel-tab px-gutter-md py-2 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md">{{excel.clients}} (24)</button>
+              <button type="button" data-excel="productos" aria-pressed="false" class="excel-tab px-gutter-md py-2 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md">{{excel.products}} (148)</button>
+            </div>
+            <button type="button" id="excel-validar" class="inline-flex items-center gap-gutter-sm px-gutter-md py-2 rounded bg-light-inverse-surface text-light-inverse-on-surface font-label text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>{{excel.simulate}}
+            </button>
+          </div>
+
+          <div class="overflow-x-auto border border-light-outline-variant rounded-md">
+            <table class="w-full text-left border-collapse">
+              <caption class="sr-only">{{excel.caption}}</caption>
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-2.5 font-label text-label-md text-light-on-surface-variant">{{excel.thName}}</th>
+                  <th scope="col" class="px-gutter-md py-2.5 font-label text-label-md text-light-on-surface-variant">{{excel.thId}}</th>
+                  <th scope="col" class="px-gutter-md py-2.5 font-label text-label-md text-light-on-surface-variant">{{excel.thDep}}</th>
+                  <th scope="col" class="px-gutter-md py-2.5 font-label text-label-md text-light-on-surface-variant">{{excel.thStatus}}</th>
+                </tr>
+              </thead>
+              <tbody id="excel-tbody" class="divide-y divide-light-outline-variant">
+                <tr>
+                  <td class="px-gutter-md py-2.5 font-body text-body-md">Lucía Nueva Prieto</td>
+                  <td class="px-gutter-md py-2.5 font-mono text-mono-sm">lucia@empresa.es</td>
+                  <td class="px-gutter-md py-2.5 font-body text-body-md">{{dep.compras}}</td>
+                  <td class="px-gutter-md py-2.5"><span class="px-2 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">{{js.valido}}</span></td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-2.5 font-body text-body-md">Pedro Obrero Ruiz</td>
+                  <td class="px-gutter-md py-2.5 font-mono text-mono-sm">pedro.ruiz@empresa.es</td>
+                  <td class="px-gutter-md py-2.5 font-body text-body-md">{{excel.u2dep}}</td>
+                  <td class="px-gutter-md py-2.5"><span class="px-2 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">{{js.valido}}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="excel-feedback" role="status" class="hidden rounded bg-light-success-container text-light-on-success-container px-gutter-md py-3 font-label text-label-md">{{excel.ok}}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Llamada a la acción ===== -->
+    <section class="bg-light-inverse-surface text-light-inverse-on-surface py-section-lg" aria-labelledby="cta-titulo">
+      <div class="max-w-3xl mx-auto px-page-margin text-center flex flex-col items-center gap-gutter-lg">
+        <h2 id="cta-titulo" class="font-display text-display-md-mobile md:text-display-md text-light-inverse-on-surface text-balance">{{cta.title}}</h2>
+        <p class="font-body text-body-lg text-dark-on-surface-variant text-pretty">{{cta.lead}}</p>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md">
+          <a href="#contacto" data-tipo="demo" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined" aria-hidden="true">mail</span>{{cta.btnContact}}
+          </a>
+          <a href="#fichaje" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded-full border border-dark-outline text-light-inverse-on-surface font-label text-label-lg hover:border-dark-primary hover:text-dark-primary transition-colors">
+            <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>{{cta.btnDemo}}
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Contacto ===== -->
+    <section id="contacto" class="bg-light-surface py-section-lg" aria-labelledby="contacto-titulo">
+      <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <div class="lg:col-span-5 flex flex-col gap-gutter-md lg:sticky lg:top-24">
+          <p class="font-label text-label-md uppercase tracking-widest text-light-primary">{{contact.label}}</p>
+          <h2 id="contacto-titulo" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface text-balance">{{contact.title}}</h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">{{contact.intro}}</p>
+          <ul class="flex flex-col gap-gutter-md pt-gutter-sm">
+            <li class="flex items-start gap-gutter-sm font-body text-body-md text-light-on-surface">
+              <span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">play_arrow</span><span>{{contact.li1}}</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm font-body text-body-md text-light-on-surface">
+              <span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">schedule</span><span>{{contact.li2}}</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm font-body text-body-md text-light-on-surface">
+              <span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">support_agent</span><span>{{contact.li3}}</span>
+            </li>
+          </ul>
+        </div>
+
+        <form id="contactForm" class="lg:col-span-7 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-lg" novalidate>
+          <!-- Campo trampa antispam: los bots lo rellenan, las personas no lo ven -->
+          <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <!-- Idioma de la página desde la que escribe el visitante -->
+          <input type="hidden" name="idioma" value="{{attr:lang.name}}">
+
+          <!-- Tipo de consulta: el valor se envía siempre en castellano; la etiqueta se traduce -->
+          <fieldset class="flex flex-col gap-gutter-sm">
+            <legend class="font-label text-label-md text-light-on-surface mb-gutter-sm">{{form.legend}}</legend>
+            <div class="tipo flex flex-wrap gap-gutter-sm">
+              <input type="radio" name="tipo" id="t-demo" value="Solicitar demo" data-clave="demo" checked><label for="t-demo">{{form.t1}}</label>
+              <input type="radio" name="tipo" id="t-presupuesto" value="Pedir presupuesto" data-clave="presupuesto"><label for="t-presupuesto">{{form.t2}}</label>
+              <input type="radio" name="tipo" id="t-soporte" value="Soporte técnico" data-clave="soporte"><label for="t-soporte">{{form.t3}}</label>
+              <input type="radio" name="tipo" id="t-otro" value="Otra consulta" data-clave="otro"><label for="t-otro">{{form.t4}}</label>
+            </div>
+          </fieldset>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="campo"><span>{{form.name}}</span>
+              <input class="input" type="text" name="name" required maxlength="100" autocomplete="name">
+            </label>
+            <label class="campo"><span>{{form.company}} <small>{{form.optional}}</small></span>
+              <input class="input" type="text" name="empresa" maxlength="120" autocomplete="organization">
+            </label>
+            <label class="campo"><span>{{form.email}}</span>
+              <input class="input" type="email" name="email" required maxlength="150" autocomplete="email" inputmode="email">
+            </label>
+            <label class="campo"><span>{{form.phone}} <small>{{form.optional}}</small></span>
+              <input class="input" type="tel" name="telefono" maxlength="30" autocomplete="tel">
+            </label>
+            <label class="campo sm:col-span-2"><span>{{form.workers}} <small>{{form.optional}}</small></span>
+              <select class="input" name="trabajadores">
+                <option value="">{{form.workersPh}}</option>
+                <option value="1-10">1–10</option>
+                <option value="11-50">11–50</option>
+                <option value="51-200">51–200</option>
+                <option value="200+">+200</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="campo"><span>{{form.message}}</span>
+            <textarea class="input" name="message" required maxlength="3000" rows="5" placeholder="{{attr:form.ph}}"></textarea>
+          </label>
+
+          <!-- Aceptación de la política de privacidad (obligatoria) -->
+          <label class="consent flex items-start gap-gutter-sm font-body text-body-md text-light-on-surface">
+            <input type="checkbox" name="acepta_privacidad" value="Sí" required class="mt-1 rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+            <span>{{form.consent}}</span>
+          </label>
+
+          <!-- Captcha (lo pinta js/antispam.js) -->
+          <div id="captcha" class="captcha" aria-live="polite"></div>
+
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <button type="submit" id="contactBtn" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-inverse-surface disabled:opacity-60 disabled:cursor-wait transition-colors duration-state-change">{{form.send}}</button>
+            <p id="contactStatus" class="form-estado" role="status" aria-live="polite"></p>
+          </div>
+
+          <!-- Información básica de protección de datos (primera capa, art. 13 RGPD) -->
+          <div class="info-legal">{{form.legal}}</div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Pie ===== -->
+  <footer class="bg-light-surface-container-lowest border-t border-light-outline-variant pt-section-sm pb-gutter-xl">
+    <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-2 md:grid-cols-4 gap-gutter-xl">
+      <div class="col-span-2 md:col-span-1 flex flex-col gap-gutter-sm">
+        <span class="font-display text-[22px] leading-none tracking-wide text-light-on-surface">Kraken <span class="text-light-primary">Components</span></span>
+        <p class="font-body text-body-sm text-light-on-surface-variant">{{footer.claim}}</p>
+      </div>
+      <nav class="flex flex-col gap-gutter-xs" aria-label="{{attr:footer.col1}}">
+        <h2 class="font-label text-label-md text-light-on-surface mb-1">{{footer.col1}}</h2>
+        <a href="#fichaje" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">{{footer.l1}}</a>
+        <a href="#fichaje" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">{{footer.l2}}</a>
+        <a href="#fichaje" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">{{footer.l3}}</a>
+      </nav>
+      <nav class="flex flex-col gap-gutter-xs" aria-label="{{attr:footer.col2}}">
+        <h2 class="font-label text-label-md text-light-on-surface mb-1">{{footer.col2}}</h2>
+        <a href="#planificacion" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">{{footer.l4}}</a>
+        <a href="#programa" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">{{footer.l5}}</a>
+        <a href="#vacaciones" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">{{footer.l6}}</a>
+      </nav>
+      <nav class="flex flex-col gap-gutter-xs" aria-label="{{attr:footer.col3}}">
+        <h2 class="font-label text-label-md text-light-on-surface mb-1">{{footer.col3}}</h2>
+        <a href="#obras" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">{{footer.l7}}</a>
+        <a href="#excel" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">{{footer.l8}}</a>
+        <a href="#contacto" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">{{nav.contacto}}</a>
+      </nav>
+    </div>
+    <div class="max-w-7xl mx-auto px-page-margin mt-gutter-xl pt-gutter-lg border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md font-body text-body-sm text-light-on-surface-variant">
+      <span>© <span id="year">2026</span> Kraken Components</span>
+      <div class="flex flex-wrap gap-gutter-lg">
+        <a href="{{url:aviso}}" class="hover:text-light-primary">{{footer.aviso}}</a>
+        <a href="{{url:privacidad}}" class="hover:text-light-primary">{{footer.privacy}}</a>
+        <a href="{{url:cookies}}" data-cookies-politica class="hover:text-light-primary">{{footer.cookies}}</a>
+        <button type="button" data-cookies-config class="hover:text-light-primary">{{footer.config}}</button>
+      </div>
+    </div>
+  </footer>
+
+  {{textosJs}}
+  <!-- Aviso de cookies y Google Analytics (solo con consentimiento) -->
+  <script src="{{raiz}}js/cookies.js" defer></script>
+  <script src="{{raiz}}js/demo.js" defer></script>
+  <script src="{{raiz}}js/antispam.js" defer></script>
+  <script src="{{raiz}}js/formulario.js" defer></script>
+</body>
+</html>

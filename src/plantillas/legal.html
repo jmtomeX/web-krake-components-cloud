@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{idiomaAuto}}
+  <title>{{titulo}}</title>
+  {{seo}}
+  <link rel="icon" href="{{raiz}}favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="{{raiz}}img/apple-touch-icon.png">
+  <link rel="stylesheet" href="{{raiz}}css/estilos.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <header class="bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center">
+      <a href="{{url:index}}" class="flex items-center gap-gutter-sm rounded">
+        <img src="{{raiz}}img/icon-192.png" width="32" height="32" alt="" class="w-8 h-8 rounded-md">
+        <span class="font-display text-[22px] leading-none tracking-wide">Kraken <span class="text-light-primary">Components</span></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-page-margin py-section-sm">
+    <article class="legal__doc">
+{{contenido}}
+    </article>
+  </main>
+
+  <footer class="bg-light-surface-container-lowest border-t border-light-outline-variant py-gutter-xl">
+    <div class="max-w-7xl mx-auto px-page-margin flex flex-wrap items-center justify-between gap-gutter-md font-body text-body-sm text-light-on-surface-variant">
+      <span>© <span id="year">2026</span> Kraken Components</span>
+      <div class="flex flex-wrap gap-gutter-lg">
+        <a href="{{url:aviso}}" class="hover:text-light-primary">{{footer.aviso}}</a>
+        <a href="{{url:privacidad}}" class="hover:text-light-primary">{{footer.privacy}}</a>
+        <a href="{{url:cookies}}" data-cookies-politica class="hover:text-light-primary">{{footer.cookies}}</a>
+        <button type="button" data-cookies-config class="hover:text-light-primary">{{footer.config}}</button>
+      </div>
+    </div>
+  </footer>
+  <script src="{{raiz}}js/cookies.js" defer></script>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
