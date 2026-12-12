@@ -125,8 +125,139 @@
           : "px-3 py-1 rounded-sm text-light-on-surface-variant font-label text-label-sm";
       });
       resumenPlan.textContent = modo === "turnos" ? t("js.planTurnos") : t("js.planTareas");
+      // Cambia entre el calendario de tareas y el cuadrante de turnos
+      $("#plan-vista-tareas")?.classList.toggle("hidden", modo === "turnos");
+      $("#plan-vista-turnos")?.classList.toggle("hidden", modo !== "turnos");
+      $("#plan-leyenda-tareas")?.classList.toggle("!hidden", modo === "turnos");
     });
   });
+
+  /* ===== Planificación por turnos: cuadrante de diciembre de 2026 =====
+     Rotación semanal mañana → tarde → noche, festivos (8 y 25), una baja
+     y unas vacaciones. Pulsar un día laborable cambia el turno; «Asignar
+     turnos» aplica la plantilla a quien no tiene. */
+  const tablaTurnos = $("#turnos-tabla");
+  if (tablaTurnos) {
+    const ANIO = 2026, MES = 11, HOY = 11; // diciembre (0 = enero)
+    const DIAS_MES = new Date(ANIO, MES + 1, 0).getDate();
+    const CODIGOS = t("js.turnos.codigos").split(",");          // p. ej. M,T,N
+    const NOMBRES = t("js.turnos.nombres").split(",");          // Mañana,Tarde,Noche
+    const LETRAS = t("js.turnos.letras").split(",");            // L,M,X… (lunes primero)
+    const FESTIVOS = [8, 25];
+    const diaSemana = (d) => (new Date(ANIO, MES, d).getDay() + 6) % 7; // 0 = lunes
+    const esFinde = (d) => diaSemana(d) >= 5;
+
+    // Turno de la plantilla: cambia cada semana, desplazado para cada persona
+    function turnoPlantilla(d, desfase) {
+      const semana = Math.floor((d + diaSemana(1) - 1) / 7);
+      return CODIGOS[(semana + desfase) % CODIGOS.length];
+    }
+    function rotacion(desfase, excepciones = {}) {
+      const dias = {};
+      for (let d = 1; d <= DIAS_MES; d++) {
+        if (esFinde(d)) continue;
+        dias[d] = excepciones[d] ?? (FESTIVOS.includes(d) ? "F" : turnoPlantilla(d, desfase));
+      }
+      return dias;
+    }
+    const rango = (desde, hasta, letra) => Object.fromEntries(Array.from({ length: hasta - desde + 1 }, (_, i) => [desde + i, letra]));
+
+    const personas = [
+      { nombre: "Pedro Obrero Ruiz", dias: rotacion(0) },
+      { nombre: "Carlos Demo", dias: rotacion(1) },
+      { nombre: "Lucía Nueva Prieto", dias: rotacion(2) },
+      { nombre: "Marie Dupont", dias: rotacion(0, { ...rango(1, 3, "B"), ...rango(14, 18, "V") }) },
+      { nombre: "Ángel Demo", dias: {}, sinTurnos: true },
+    ];
+
+    const CLASE_CELDA = "w-8 min-w-[2rem] h-8 border-l border-light-outline-variant font-label text-label-sm";
+    const esTurno = (c) => CODIGOS.includes(c);
+
+    function pintarTurnos() {
+      const thead = document.createElement("thead");
+      const filaCab = document.createElement("tr");
+      const thEquipo = document.createElement("th");
+      thEquipo.scope = "col";
+      thEquipo.className = "sticky left-0 z-10 bg-light-surface-container-low text-left px-gutter-md py-2 font-label text-label-md text-light-on-surface min-w-[180px]";
+      thEquipo.textContent = t("js.turnos.equipo");
+      filaCab.appendChild(thEquipo);
+      for (let d = 1; d <= DIAS_MES; d++) {
+        const th = document.createElement("th");
+        th.scope = "col";
+        const hoy = d === HOY;
+        th.className = `${CLASE_CELDA} py-1 leading-tight ${hoy ? "bg-light-primary text-light-on-primary" : "bg-light-surface-container-low"} ${!hoy && (esFinde(d) || FESTIVOS.includes(d)) ? "text-light-error" : ""}`;
+        const letra = document.createElement("span");
+        letra.className = "block text-[11px] font-medium opacity-80";
+        letra.textContent = LETRAS[diaSemana(d)];
+        th.append(letra, String(d));
+        filaCab.appendChild(th);
+      }
+      thead.appendChild(filaCab);
+
+      const tbody = document.createElement("tbody");
+      tbody.className = "divide-y divide-light-outline-variant";
+      personas.forEach((p, fila) => {
+        const tr = document.createElement("tr");
+        const th = document.createElement("th");
+        th.scope = "row";
+        th.className = "sticky left-0 z-10 bg-light-surface-container-lowest text-left px-gutter-md py-1.5 font-label text-label-md text-light-primary whitespace-nowrap";
+        th.textContent = p.nombre;
+        tr.appendChild(th);
+        for (let d = 1; d <= DIAS_MES; d++) {
+          const td = document.createElement("td");
+          const codigo = p.dias[d] ?? "";
+          if (esFinde(d)) {
+            td.className = `${CLASE_CELDA} bg-light-surface-container-low`;
+          } else if (esTurno(codigo) || codigo === "") {
+            // Día laborable: se puede cambiar el turno pulsando
+            td.className = `${CLASE_CELDA} p-0`;
+            const b = document.createElement("button");
+            b.type = "button";
+            b.dataset.fila = fila;
+            b.dataset.dia = d;
+            b.className = `w-full h-8 ${esTurno(codigo) ? "bg-light-primary text-light-on-primary hover:bg-light-inverse-surface" : "hover:bg-light-surface-variant"} transition-colors duration-state-change`;
+            b.textContent = codigo;
+            b.title = `${p.nombre} · ${d}: ${esTurno(codigo) ? NOMBRES[CODIGOS.indexOf(codigo)] : t("js.turnos.libre")}`;
+            b.setAttribute("aria-label", b.title);
+            td.appendChild(b);
+          } else {
+            // Vacaciones, baja o festivo
+            td.className = `${CLASE_CELDA} bg-light-surface-container-high text-light-on-surface-variant`;
+            td.textContent = codigo;
+          }
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      });
+
+      const caption = $("caption", tablaTurnos);
+      tablaTurnos.replaceChildren(...(caption ? [caption] : []), thead, tbody);
+      const conTurnos = personas.filter((p) => Object.values(p.dias).some(esTurno)).length;
+      $("#turnos-personas").textContent = t("js.turnos.personas").replace("{n}", conTurnos);
+      $("#turnos-asignar").disabled = !personas.some((p) => p.sinTurnos);
+    }
+
+    // Pulsar un día laborable: mañana → tarde → noche → libre → mañana…
+    tablaTurnos.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-dia]");
+      if (!b) return;
+      const p = personas[Number(b.dataset.fila)];
+      const d = Number(b.dataset.dia);
+      const ciclo = [...CODIGOS, ""];
+      p.dias[d] = ciclo[(ciclo.indexOf(p.dias[d] ?? "") + 1) % ciclo.length];
+      p.sinTurnos = !Object.values(p.dias).some(esTurno);
+      pintarTurnos();
+      tablaTurnos.querySelector(`button[data-fila="${b.dataset.fila}"][data-dia="${d}"]`)?.focus();
+    });
+
+    // «Asignar turnos»: aplica la plantilla de 3 turnos a quien no tiene
+    $("#turnos-asignar").addEventListener("click", () => {
+      personas.filter((p) => p.sinTurnos).forEach((p, i) => { p.dias = rotacion(1 + i); p.sinTurnos = false; });
+      pintarTurnos();
+    });
+
+    pintarTurnos();
+  }
 
   $("#plan-asignar")?.addEventListener("click", () => {
     const dia = $("#plan-day-11");

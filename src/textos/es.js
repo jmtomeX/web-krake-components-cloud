@@ -102,6 +102,18 @@ module.exports = {
   "plan.weekend": "Fin de semana",
   "plan.vacation": "vacaciones",
   "plan.free": "Libre",
+  "turnos.ok": "Sin huecos ni avisos",
+  "turnos.assign": "Asignar turnos",
+  "turnos.template": "Plantilla 3 turnos",
+  "turnos.hint": "En la aplicación, pulsa un nombre para ver su año completo y un día para ponerle una excepción o buscarle sustituto. Aquí puedes pulsar un día laborable para cambiar el turno.",
+  "turnos.caption": "Cuadrante de turnos de diciembre de 2026",
+  "turnos.keys": "M mañana · T tarde · N noche · V vacaciones · B baja · F festivo. En la aplicación, en rojo: turno que coincide con una ausencia (hueco a cubrir); en verde: hueco cubierto.",
+  "js.turnos.codigos": "M,T,N",
+  "js.turnos.nombres": "Mañana,Tarde,Noche",
+  "js.turnos.letras": "L,M,X,J,V,S,D",
+  "js.turnos.equipo": "Equipo",
+  "js.turnos.libre": "libre",
+  "js.turnos.personas": "{n} persona(s) con turnos",
 
   // ----- 3. Programa -----
   "prog.title": "Visión completa de jornadas, turnos y vacaciones",

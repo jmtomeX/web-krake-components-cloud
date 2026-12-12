@@ -100,6 +100,18 @@ module.exports = {
   "plan.weekend": "Week-end",
   "plan.vacation": "congés",
   "plan.free": "Libre",
+  "turnos.ok": "Ni trou ni alerte",
+  "turnos.assign": "Affecter des postes",
+  "turnos.template": "Modèle 3 postes",
+  "turnos.hint": "Dans l’application, cliquez sur un nom pour voir son année complète et sur un jour pour poser une exception ou chercher un remplaçant. Ici, cliquez sur un jour ouvré pour changer le poste.",
+  "turnos.caption": "Planning des postes de décembre 2026",
+  "turnos.keys": "M matin · S soir · N nuit · V congés · B arrêt · F férié. Dans l’application, en rouge : poste qui tombe sur une absence (trou à combler) ; en vert : trou comblé.",
+  "js.turnos.codigos": "M,S,N",
+  "js.turnos.nombres": "Matin,Soir,Nuit",
+  "js.turnos.letras": "L,M,M,J,V,S,D",
+  "js.turnos.equipo": "Équipe",
+  "js.turnos.libre": "repos",
+  "js.turnos.personas": "{n} personne(s) avec des postes",
 
   // ----- 3. Le logiciel -----
   "prog.title": "Une vue complète du temps de travail, des horaires et des congés",
