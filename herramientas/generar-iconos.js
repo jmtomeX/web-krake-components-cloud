@@ -31,7 +31,7 @@ if (!CHROME) { console.error("✗ No se encuentra Chrome. Indica su ruta en la v
 
 // Recorte cuadrado centrado en el QR con el pulpo (proporción sobre el original de 2048 px):
 // en tamaños pequeños se lee mejor que la imagen completa con su margen de papel.
-const RECORTE = { x: 250 / 2048, y: 230 / 2048, lado: 1550 / 2048 };
+const RECORTE = { x: 150 / 2048, y: 160 / 2048, lado: 1740 / 2048 };
 
 // Fondo para las imágenes que no admiten transparencia (el logo original es transparente)
 const FONDO = "#ffffff";

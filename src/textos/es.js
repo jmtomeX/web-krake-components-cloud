@@ -208,7 +208,7 @@ module.exports = {
 
   // ----- 5b. Facturación electrónica -----
   "fe.eyebrow": "Facturación electrónica legal",
-  "fe.title": "TicketBAI, Verifactu y factura electrónica francesa en un solo programa",
+  "fe.title": "TicketBAI, Verifactu o factura electrónica francesa en un solo programa",
   "fe.lead": "Factura cumpliendo la normativa de cada territorio sin cambiar de herramienta: TicketBAI en Álava, Bizkaia y Gipuzkoa, Verifactu en el resto de España y Factur-X en Francia, con QR, huella y envío a la administración.",
   "fe.c1.where": "Resto de España",
   "fe.c1.title": "Verifactu",
@@ -233,7 +233,7 @@ module.exports = {
   "fe.why.l2": "Facturas rectificativas (R1–R5) y motivos de IVA 0 %: exenta, no sujeta o inversión del sujeto pasivo.",
   "fe.why.l3": "Series por país, numeración sin huecos y PDF en español o francés.",
   "fe.why.l4": "Entorno de pruebas para comprobarlo todo antes de pasar a producción.",
-  "fe.cta": "Pide una demo de facturación electrónica",
+  "fe.cta": "Solicita información",
   "fe.faq.title": "Preguntas frecuentes sobre facturación electrónica",
   "fe.faq.q1": "¿Qué sistema de facturación necesita mi empresa?",
   "fe.faq.a1": "Depende de dónde tributes: si tu domicilio fiscal está en Álava, Bizkaia o Gipuzkoa, TicketBAI; en el resto de España, Verifactu; y si facturas en Francia, la factura electrónica francesa (Factur-X, UBL o CII). Kraken Components incluye los tres y eliges el tuyo en la configuración.",

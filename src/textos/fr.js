@@ -206,7 +206,7 @@ module.exports = {
 
   // ----- 5b. Facturation électronique -----
   "fe.eyebrow": "Facturation électronique conforme",
-  "fe.title": "Factur-X, TicketBAI et Verifactu dans un seul logiciel",
+  "fe.title": "Factur-X, TicketBAI ou Verifactu dans un seul logiciel",
   "fe.lead": "Facturez dans les règles de chaque territoire sans changer d’outil : facture électronique Factur-X en France, TicketBAI au Pays basque espagnol et Verifactu dans le reste de l’Espagne, avec QR code, empreinte et transmission à l’administration.",
   "fe.c1.where": "France",
   "fe.c1.title": "Facture électronique",
@@ -231,7 +231,7 @@ module.exports = {
   "fe.why.l2": "Factures rectificatives et motifs de TVA à 0 % : exonération, hors champ ou autoliquidation.",
   "fe.why.l3": "Séries par pays, numérotation sans trou et PDF en français ou en espagnol.",
   "fe.why.l4": "Environnement de test pour tout vérifier avant la mise en production.",
-  "fe.cta": "Demander une démo de la facturation électronique",
+  "fe.cta": "Demander des informations",
   "fe.faq.title": "Questions fréquentes sur la facturation électronique",
   "fe.faq.q1": "Quel système de facturation pour mon entreprise ?",
   "fe.faq.a1": "Cela dépend de votre lieu d’imposition : en France, la facture électronique (Factur-X, UBL ou CII) ; dans le reste de l’Espagne, Verifactu ; en Álava, Biscaye ou Guipuscoa, TicketBAI. Kraken Components intègre les trois et vous choisissez le vôtre dans la configuration.",
