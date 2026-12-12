@@ -236,7 +236,7 @@ module.exports = {
   "fe.cta": "Solicita información",
   "fe.faq.title": "Preguntas frecuentes sobre facturación electrónica",
   "fe.faq.q1": "¿Qué sistema de facturación necesita mi empresa?",
-  "fe.faq.a1": "Depende de dónde tributes: si tu domicilio fiscal está en Álava, Bizkaia o Gipuzkoa, TicketBAI; en el resto de España, Verifactu; y si facturas en Francia, la factura electrónica francesa (Factur-X, UBL o CII). Kraken Components incluye los tres y eliges el tuyo en la configuración.",
+  "fe.faq.a1": "Depende de dónde tributes: si tu domicilio fiscal está en Álava, Bizkaia o Gipuzkoa, TicketBAI; en el resto de España, Verifactu; y si facturas en Francia, la factura electrónica francesa (Factur-X, UBL o CII). Kraken Components incluye los tres y, al poner en marcha la plataforma, se deja activado el que corresponde a tu empresa: tú no tienes que configurar nada.",
   "fe.faq.q2": "¿Qué es Verifactu?",
   "fe.faq.a2": "Es el sistema de la Agencia Tributaria para que los programas de facturación garanticen que las facturas no se alteran: cada registro lleva una huella encadenada con el anterior y un código QR que tu cliente puede cotejar, y se puede enviar a la AEAT.",
   "fe.faq.q3": "¿Qué es TicketBAI?",

@@ -234,7 +234,7 @@ module.exports = {
   "fe.cta": "Demander des informations",
   "fe.faq.title": "Questions fréquentes sur la facturation électronique",
   "fe.faq.q1": "Quel système de facturation pour mon entreprise ?",
-  "fe.faq.a1": "Cela dépend de votre lieu d’imposition : en France, la facture électronique (Factur-X, UBL ou CII) ; dans le reste de l’Espagne, Verifactu ; en Álava, Biscaye ou Guipuscoa, TicketBAI. Kraken Components intègre les trois et vous choisissez le vôtre dans la configuration.",
+  "fe.faq.a1": "Cela dépend de votre lieu d’imposition : en France, la facture électronique (Factur-X, UBL ou CII) ; dans le reste de l’Espagne, Verifactu ; en Álava, Biscaye ou Guipuscoa, TicketBAI. Kraken Components intègre les trois et, à la mise en service de la plateforme, celui qui correspond à votre entreprise est activé pour vous : vous n’avez rien à configurer.",
   "fe.faq.q2": "Qu’est-ce que Factur-X ?",
   "fe.faq.a2": "C’est un format de facture électronique franco-allemand : un PDF lisible (PDF/A-3) qui contient aussi les données de la facture en XML, exploitables automatiquement par votre client et par les plateformes de facturation.",
   "fe.faq.q3": "Que sont Verifactu et TicketBAI ?",
