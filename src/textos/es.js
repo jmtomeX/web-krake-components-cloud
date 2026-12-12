@@ -8,9 +8,9 @@
 module.exports = {
   // ----- SEO -----
   "meta.title": "Kraken Components — Fichaje, obras y facturación Verifactu y TicketBAI",
-  "meta.desc": "Programa de control horario y fichaje con QR, PIN o móvil con GPS, planificación de obras, presupuestos y facturación electrónica TicketBAI, Verifactu y Factur-X.",
+  "meta.desc": "Fichaje con QR, PIN o GPS, planificación de obras y facturación TicketBAI, Verifactu y Factur-X, con declaración Urssaf para micro-entreprises en Francia.",
   "meta.imgAlt": "Logotipo de Kraken Components: un pulpo turquesa dentro de un código QR",
-  "ld.features": "Fichaje con código QR y código de barras|Terminal de fichaje con PIN|Fichaje desde el móvil con GPS|Planificación de turnos y tareas|Solicitud y aprobación de vacaciones|Control horario con horas extra y festivos|Obras y clientes|Presupuestos y facturas|Facturación electrónica TicketBAI (Álava, Bizkaia y Gipuzkoa)|Verifactu (AEAT)|Factura electrónica francesa Factur-X, UBL y CII|Importación desde Excel",
+  "ld.features": "Fichaje con código QR y código de barras|Terminal de fichaje con PIN|Fichaje desde el móvil con GPS|Planificación de turnos y tareas|Solicitud y aprobación de vacaciones|Control horario con horas extra y festivos|Obras y clientes|Presupuestos y facturas|Facturación electrónica TicketBAI (Álava, Bizkaia y Gipuzkoa)|Verifactu (AEAT)|Factura electrónica francesa Factur-X, UBL y CII|Declaración Urssaf para micro-entreprises|Importación desde Excel",
   "lang.name": "Español",
   "privacidad.title": "Política de privacidad — Kraken Components",
   "cookies.title": "Política de cookies — Kraken Components",
@@ -228,6 +228,24 @@ module.exports = {
   "fe.c3.l1": "PDF Factur-X (PDF/A-3 con el XML incrustado)",
   "fe.c3.l2": "Formatos UBL y CII (norma EN 16931)",
   "fe.c3.l3": "Envío a una plataforma acreditada (PDP) o a Chorus Pro",
+
+  // ----- Francia: micro-entreprise -----
+  "micro.where": "Francia · Micro-entreprise",
+  "micro.title": "Gestión completa para micro-entreprises en Francia",
+  "micro.lead": "Si trabajas como micro-entrepreneur, Kraken Components calcula tu declaración a la Urssaf con lo que has cobrado, aplica la franquicia de IVA en tus facturas y lleva los libros obligatorios por ti.",
+  "micro.f1.t": "Declaración Urssaf",
+  "micro.f1.p": "Lo cobrado en el periodo por actividad, con las cotizaciones sociales, la CFP, el versement libératoire y la TFCC calculados, y la fecha límite de cada declaración.",
+  "micro.f2.t": "Mensual o trimestral, con ACRE",
+  "micro.f2.p": "Resumen del año con el estado de cada periodo y avisos: límites de la micro-entreprise, franquicia de IVA, ventas a la UE (OSS) y plataformas (DAC7).",
+  "micro.f3.t": "Franquicia de IVA",
+  "micro.f3.p": "Facturas sin IVA con la mención «TVA non applicable, art. 293 B du CGI» y «EI» tras el nombre, como exige la normativa francesa.",
+  "micro.f4.t": "Varias actividades",
+  "micro.f4.p": "Venta de mercancías, servicios BIC, BNC (SSI o CIPAV) y alojamiento: cada línea de factura y cada producto cuenta en su actividad.",
+  "micro.f5.t": "Ventas sin factura y compras",
+  "micro.f5.p": "Registra los cobros sin factura (también desde Excel), con forma de pago, canal, plataforma y país, y lleva el registro de compras.",
+  "micro.f6.t": "Libros y formulario Urssaf",
+  "micro.f6.p": "Libro de ingresos y registro de compras en CSV y PDF, formulario de la Urssaf rellenado con los datos del periodo y simulador.",
+  "micro.note": "Porcentajes y límites actualizados para 2026. Los cálculos son una ayuda: la declaración oficial se presenta en urssaf.fr.",
   "fe.why.title": "Del presupuesto a la factura legal, sin pasos de más",
   "fe.why.l1": "Al emitir o anular una factura se crea su registro fiscal automáticamente.",
   "fe.why.l2": "Facturas rectificativas (R1–R5) y motivos de IVA 0 %: exenta, no sujeta o inversión del sujeto pasivo.",
@@ -243,6 +261,8 @@ module.exports = {
   "fe.faq.a3": "Es la obligación de las Haciendas Forales de Álava, Bizkaia y Gipuzkoa: cada factura se firma electrónicamente, lleva un identificador TBAI y un código QR, y se comunica a la Hacienda Foral.",
   "fe.faq.q4": "¿Tengo que cambiar de programa para cumplir?",
   "fe.faq.a4": "No. La facturación electrónica está integrada con las obras, los presupuestos y los fichajes: el presupuesto aceptado se convierte en factura y su registro fiscal se crea al emitirla. Antes de usarla con facturas reales, pruébala en el entorno de pruebas y revísala con tu asesor.",
+  "fe.faq.q5": "¿Sirve si soy micro-entrepreneur en Francia?",
+  "fe.faq.a5": "Sí. Incluye la declaración a la Urssaf (mensual o trimestral) calculada con lo cobrado por actividad, la franquicia de IVA con la mención del art. 293 B del CGI, las ventas sin factura y los libros de ingresos y compras en CSV y PDF.",
   "footer.fe": "Facturación electrónica: TicketBAI y Verifactu",
 
   // ----- 6. Excel -----

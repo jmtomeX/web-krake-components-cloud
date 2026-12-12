@@ -1,6 +1,6 @@
 {
   "name": "kraken-components-web",
-  "version": "1.3.5",
+  "version": "1.4.1",
   "private": true,
   "description": "Web de Kraken Components en español y francés (idioma según el navegador)",
   "scripts": {

@@ -924,6 +924,50 @@
           </article>
         </div>
 
+        <!-- Francia: régimen micro-entreprise (declaración Urssaf, franquicia de IVA, libros) -->
+        <article id="micro-entreprise" class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-lg" aria-labelledby="micro-titulo">
+          <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm max-w-3xl">
+              <span class="self-start px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">{{micro.where}}</span>
+              <h3 id="micro-titulo" class="font-headline text-headline-lg text-light-on-surface">{{micro.title}}</h3>
+              <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">{{micro.lead}}</p>
+            </div>
+          </div>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+            <li class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-[26px] text-light-primary" aria-hidden="true">calendar_month</span>
+              <h4 class="font-label text-label-lg text-light-on-surface">{{micro.f1.t}}</h4>
+              <p class="font-body text-body-sm text-light-on-surface-variant">{{micro.f1.p}}</p>
+            </li>
+            <li class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-[26px] text-light-primary" aria-hidden="true">schedule</span>
+              <h4 class="font-label text-label-lg text-light-on-surface">{{micro.f2.t}}</h4>
+              <p class="font-body text-body-sm text-light-on-surface-variant">{{micro.f2.p}}</p>
+            </li>
+            <li class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-[26px] text-light-primary" aria-hidden="true">receipt_long</span>
+              <h4 class="font-label text-label-lg text-light-on-surface">{{micro.f3.t}}</h4>
+              <p class="font-body text-body-sm text-light-on-surface-variant">{{micro.f3.p}}</p>
+            </li>
+            <li class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-[26px] text-light-primary" aria-hidden="true">check_circle</span>
+              <h4 class="font-label text-label-lg text-light-on-surface">{{micro.f4.t}}</h4>
+              <p class="font-body text-body-sm text-light-on-surface-variant">{{micro.f4.p}}</p>
+            </li>
+            <li class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-[26px] text-light-primary" aria-hidden="true">upload_file</span>
+              <h4 class="font-label text-label-lg text-light-on-surface">{{micro.f5.t}}</h4>
+              <p class="font-body text-body-sm text-light-on-surface-variant">{{micro.f5.p}}</p>
+            </li>
+            <li class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-[26px] text-light-primary" aria-hidden="true">download</span>
+              <h4 class="font-label text-label-lg text-light-on-surface">{{micro.f6.t}}</h4>
+              <p class="font-body text-body-sm text-light-on-surface-variant">{{micro.f6.p}}</p>
+            </li>
+          </ul>
+          <p class="font-body text-body-sm text-light-on-surface-variant border-t border-light-outline-variant pt-gutter-md">{{micro.note}}</p>
+        </article>
+
         <!-- Ventajas + preguntas frecuentes -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
           <div class="lg:col-span-5 rounded-lg bg-light-inverse-surface text-light-inverse-on-surface p-gutter-lg flex flex-col gap-gutter-md">
@@ -956,6 +1000,10 @@
             <details class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
               <summary class="cursor-pointer font-label text-label-lg text-light-on-surface">{{fe.faq.q4}}</summary>
               <p class="pt-gutter-sm font-body text-body-md text-light-on-surface-variant">{{fe.faq.a4}}</p>
+            </details>
+            <details class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+              <summary class="cursor-pointer font-label text-label-lg text-light-on-surface">{{fe.faq.q5}}</summary>
+              <p class="pt-gutter-sm font-body text-body-md text-light-on-surface-variant">{{fe.faq.a5}}</p>
             </details>
           </div>
         </div>

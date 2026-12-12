@@ -6,9 +6,9 @@
 module.exports = {
   // ----- SEO -----
   "meta.title": "Kraken Components — Pointage, chantiers et facture électronique Factur-X",
-  "meta.desc": "Logiciel de pointage par QR code, PIN ou mobile GPS, planning de chantier, devis et facturation électronique Factur-X, TicketBAI et Verifactu.",
+  "meta.desc": "Logiciel de pointage, planning de chantier, devis et facture électronique Factur-X, avec déclaration Urssaf pour micro-entreprise. Aussi TicketBAI et Verifactu.",
   "meta.imgAlt": "Logo de Kraken Components : une pieuvre turquoise dans un QR code",
-  "ld.features": "Pointage par QR code et code-barres|Borne de pointage avec code PIN|Pointage mobile avec GPS|Planning des équipes et des tâches|Demande et validation des congés|Suivi du temps de travail, heures supplémentaires et jours fériés|Chantiers et clients|Devis et factures|Facture électronique Factur-X, UBL et CII|TicketBAI (Pays basque espagnol)|Verifactu (AEAT)|Import depuis Excel",
+  "ld.features": "Pointage par QR code et code-barres|Borne de pointage avec code PIN|Pointage mobile avec GPS|Planning des équipes et des tâches|Demande et validation des congés|Suivi du temps de travail, heures supplémentaires et jours fériés|Chantiers et clients|Devis et factures|Facture électronique Factur-X, UBL et CII|Déclaration Urssaf pour micro-entreprise|TicketBAI (Pays basque espagnol)|Verifactu (AEAT)|Import depuis Excel",
   "lang.name": "Français",
   "privacidad.title": "Politique de confidentialité — Kraken Components",
   "cookies.title": "Politique de cookies — Kraken Components",
@@ -226,6 +226,24 @@ module.exports = {
   "fe.c3.l1": "XML signé (XAdES) avec votre certificat",
   "fe.c3.l2": "Identifiant TBAI et QR code",
   "fe.c3.l3": "Transmission avec nouvelles tentatives automatiques",
+
+  // ----- France : micro-entreprise -----
+  "micro.where": "France · Micro-entreprise",
+  "micro.title": "Tout pour gérer votre micro-entreprise",
+  "micro.lead": "Micro-entrepreneur ? Kraken Components calcule votre déclaration Urssaf à partir de vos encaissements, applique la franchise en base de TVA sur vos factures et tient pour vous les registres obligatoires.",
+  "micro.f1.t": "Déclaration Urssaf",
+  "micro.f1.p": "Chiffre d’affaires encaissé sur la période par activité, avec cotisations sociales, CFP, versement libératoire et TFCC calculés, et la date limite de chaque déclaration.",
+  "micro.f2.t": "Mensuelle ou trimestrielle, avec l’ACRE",
+  "micro.f2.p": "Bilan de l’année avec l’état de chaque période et des alertes : plafonds de la micro-entreprise, franchise de TVA, ventes dans l’UE (OSS) et plateformes (DAC7).",
+  "micro.f3.t": "Franchise en base de TVA",
+  "micro.f3.p": "Factures sans TVA avec la mention « TVA non applicable, art. 293 B du CGI » et « EI » après votre nom, comme l’exige la réglementation.",
+  "micro.f4.t": "Plusieurs activités",
+  "micro.f4.p": "Vente de marchandises, prestations BIC, BNC (SSI ou CIPAV) et hébergement : chaque ligne de facture et chaque produit compte dans son activité.",
+  "micro.f5.t": "Ventes sans facture et achats",
+  "micro.f5.p": "Enregistrez les encaissements sans facture (aussi depuis Excel), avec moyen de paiement, canal, plateforme et pays, et tenez le registre des achats.",
+  "micro.f6.t": "Registres et formulaire Urssaf",
+  "micro.f6.p": "Livre des recettes et registre des achats en CSV et PDF, formulaire Urssaf prérempli avec les données de la période et simulateur.",
+  "micro.note": "Taux et plafonds à jour pour 2026. Les calculs sont une aide : la déclaration officielle se fait sur urssaf.fr.",
   "fe.why.title": "Du devis à la facture conforme, sans étape en plus",
   "fe.why.l1": "Émettre ou annuler une facture crée automatiquement son enregistrement fiscal.",
   "fe.why.l2": "Factures rectificatives et motifs de TVA à 0 % : exonération, hors champ ou autoliquidation.",
@@ -241,6 +259,8 @@ module.exports = {
   "fe.faq.a3": "Ce sont les systèmes anti-fraude espagnols : chaque facture porte une empreinte ou une signature électronique et un QR code de vérification, et peut être transmise à l’administration fiscale (AEAT pour Verifactu, Haciendas Forales du Pays basque pour TicketBAI).",
   "fe.faq.q4": "Dois-je changer de logiciel pour être en règle ?",
   "fe.faq.a4": "Non. La facturation électronique est intégrée aux chantiers, aux devis et aux pointages : le devis accepté devient une facture et son enregistrement fiscal est créé à l’émission. Avant de l’utiliser pour de vraies factures, testez-la dans l’environnement de test et validez-la avec votre expert-comptable.",
+  "fe.faq.q5": "Est-ce adapté aux micro-entrepreneurs ?",
+  "fe.faq.a5": "Oui. Il inclut la déclaration Urssaf (mensuelle ou trimestrielle) calculée à partir des encaissements par activité, la franchise en base de TVA avec la mention de l’art. 293 B du CGI, les ventes sans facture ainsi que le livre des recettes et le registre des achats en CSV et PDF.",
   "footer.fe": "Facturation électronique : Factur-X et TicketBAI",
 
   // ----- 6. Excel -----

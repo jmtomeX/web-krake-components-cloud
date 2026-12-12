@@ -8,6 +8,15 @@
         "value": "inter",
         "createdAt": "2026-12-11T15:44:58.932Z",
         "reason": "Instrucción del usuario: usar las fuentes del proyecto D:\\KRAKEN-Components\\web y de la app (Anton + Inter), identidad de marca Kraken"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "src/plantillas/index.html"
+        ],
+        "createdAt": "2026-12-12T06:35:22.570Z",
+        "reason": "Falso positivo (Claude): los títulos Anton miden 58/44 px y el texto 15–18 px, más de 2,4× de diferencia; el detector no mide las clases de tamaño de Tailwind personalizadas"
       }
     ]
   }
