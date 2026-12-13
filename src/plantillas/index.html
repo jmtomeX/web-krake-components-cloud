@@ -1124,13 +1124,12 @@
             </button>
           </div>
 
-          <!-- Zona para arrastrar el archivo (la demo no lo envía a ningún sitio) -->
-          <label id="imp-zona" class="flex flex-col items-center justify-center gap-gutter-sm min-h-[120px] rounded-md border-2 border-dashed border-light-outline bg-light-surface px-gutter-md py-gutter-lg text-center cursor-pointer hover:border-light-primary transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[28px] text-light-primary" aria-hidden="true">upload_file</span>
-            <span id="imp-zona-texto" class="font-body text-body-md text-light-on-surface-variant">{{imp.drop}}</span>
-            <input type="file" id="imp-archivo" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" class="sr-only">
-          </label>
-          <p id="imp-error" role="alert" class="hidden font-label text-label-md text-light-error"></p>
+          <!-- Por seguridad, la demo no acepta archivos: no hay campo para subirlos -->
+          <p class="flex items-start gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-3 font-body text-body-sm text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">lock</span>
+            <span>{{imp.noUpload}}</span>
+          </p>
+
         </div>
       </dialog>
     </section>

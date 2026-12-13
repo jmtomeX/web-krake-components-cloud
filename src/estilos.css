@@ -104,7 +104,6 @@
 
   /* Ventana de importación desde Excel */
   .imp-dialogo::backdrop { background: rgba(6, 19, 28, 0.55); backdrop-filter: blur(4px); }
-  #imp-zona.is-drag { @apply border-light-primary bg-light-surface-variant; }
 
   /* Campo trampa antispam: invisible para las personas */
   .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }

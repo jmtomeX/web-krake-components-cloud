@@ -6,6 +6,8 @@
    - Filas de ejemplo de la plantilla (ImportSpec::samples).
    - Generador mínimo de .xlsx (sin librerías) para descargar la
      plantilla, como el botón «Descargar Excel de ejemplo» de la app.
+   En la web solo se enseñan los MAX_CAMPOS primeros campos (tabla y
+   plantilla); la lista completa sigue aquí, igual que en la app.
    Expone window.Importacion = { campos, descargarPlantilla }.
    ========================================================= */
 (function () {
@@ -63,6 +65,10 @@
       c("active", false, "Activo", "Actif", "Sí"),
     ],
   };
+
+  // Campos que se enseñan en la web: solo los primeros de cada importación
+  const MAX_CAMPOS = 4;
+  const VISIBLES = Object.fromEntries(Object.entries(CAMPOS).map(([k, v]) => [k, v.slice(0, MAX_CAMPOS)]));
 
   // Filas de ejemplo de la plantilla (inventadas y válidas, como en la aplicación)
   const EJEMPLOS = {
@@ -176,7 +182,7 @@
   // Igual que downloadTemplate() de la app: cabeceras en el idioma (obligatorias con «*»),
   // fila con el ejemplo de cada campo y las filas de ejemplo.
   function descargarPlantilla(entidad, lang, nombre) {
-    const campos = CAMPOS[entidad];
+    const campos = VISIBLES[entidad];
     const cabecera = campos.map((f) => `${f[lang] ?? f.es}${f.required ? " *" : ""}`);
     const filas = [cabecera, campos.map((f) => f.example), ...(EJEMPLOS[entidad] || []).map((s) => campos.map((f) => s[f.key] ?? ""))];
     const blob = libroXlsx(filas, cabecera.map((h) => Math.max(14, h.length + 4)), lang === "fr" ? "Feuille1" : "Hoja1");
@@ -189,5 +195,5 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  window.Importacion = { campos: CAMPOS, descargarPlantilla, libroXlsx };
+  window.Importacion = { campos: VISIBLES, descargarPlantilla, libroXlsx };
 })();

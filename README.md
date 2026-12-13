@@ -117,6 +117,6 @@ añadiendo su nombre a `icon_names` (en orden alfabético), descarga el `.woff2`
 y sustituye el archivo:
 
 ```
-https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block&icon_names=backspace,barcode_scanner,calendar_month,check_circle,dialpad,download,event_available,location_on,login,logout,mail,my_location,pin,play_arrow,qr_code_2,qr_code_scanner,receipt_long,schedule,smartphone,support_agent,upload_file
+https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block&icon_names=backspace,barcode_scanner,calendar_month,check_circle,dialpad,download,event_available,location_on,lock,login,logout,mail,my_location,pin,play_arrow,qr_code_2,qr_code_scanner,receipt_long,schedule,smartphone,support_agent,upload_file
 ```
 # web-krake-components-cloud

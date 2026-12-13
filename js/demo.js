@@ -362,14 +362,10 @@
 
   /* ===== Ventana «Importar Excel» (como en la aplicación) =====
      Muestra los campos que necesita el Excel del tipo elegido, permite
-     descargar la plantilla y simula la lectura del archivo. */
+     descargar la plantilla. Por seguridad no se puede subir ningún archivo. */
   const ENTIDAD = { usuarios: "users", clientes: "clients", productos: "products" };
   const dialogo = $("#imp-dialogo");
   const lang = document.documentElement.lang === "fr" ? "fr" : "es";
-  const zona = $("#imp-zona");
-  const zonaTexto = $("#imp-zona-texto");
-  const errorImp = $("#imp-error");
-  const archivo = $("#imp-archivo");
 
   function abrirImportacion() {
     const entidad = ENTIDAD[tipoExcel];
@@ -392,9 +388,6 @@
       tr.append(tdCampo, tdOblig, celda(f.example, "px-gutter-md py-2 font-mono text-mono-sm text-light-on-surface-variant"));
       return tr;
     }));
-    zonaTexto.textContent = t("js.imp.drop");
-    errorImp.classList.add("hidden");
-    archivo.value = "";
     if (typeof dialogo.showModal === "function") dialogo.showModal();
     else dialogo.setAttribute("open", "");
   }
@@ -402,21 +395,6 @@
   function cerrarImportacion() {
     if (typeof dialogo.close === "function") dialogo.close();
     else dialogo.removeAttribute("open");
-  }
-
-  // Simula la lectura: comprueba la extensión y muestra las filas del tipo elegido
-  function leerArchivo(fichero) {
-    if (!fichero) return;
-    if (!/\.(xlsx|csv)$/i.test(fichero.name)) {
-      errorImp.textContent = t("js.imp.rejected");
-      errorImp.classList.remove("hidden");
-      return;
-    }
-    cerrarImportacion();
-    pintarFilasExcel(tipoExcel);
-    const aviso = $("#excel-feedback");
-    aviso.textContent = t("js.imp.ok").replace("{nombre}", fichero.name).replace("{n}", String((datosExcel[tipoExcel] || []).length));
-    aviso.classList.remove("hidden");
   }
 
   if (dialogo) {
@@ -427,18 +405,5 @@
       const entidad = ENTIDAD[tipoExcel];
       window.Importacion?.descargarPlantilla(entidad, lang, t(`js.imp.file.${entidad}`));
     });
-    archivo.addEventListener("change", () => leerArchivo(archivo.files[0]));
-    // Arrastrar y soltar
-    ["dragenter", "dragover"].forEach((ev) => zona.addEventListener(ev, (e) => {
-      e.preventDefault();
-      zona.classList.add("is-drag");
-      zonaTexto.textContent = t("js.imp.dropActive");
-    }));
-    ["dragleave", "drop"].forEach((ev) => zona.addEventListener(ev, (e) => {
-      e.preventDefault();
-      zona.classList.remove("is-drag");
-      zonaTexto.textContent = t("js.imp.drop");
-    }));
-    zona.addEventListener("drop", (e) => leerArchivo(e.dataTransfer?.files[0]));
   }
 })();
