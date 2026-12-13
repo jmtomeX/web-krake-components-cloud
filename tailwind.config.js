@@ -16,6 +16,7 @@ module.exports = {
     "./src/legal/**/*.html",
     "./src/textos/**/*.js",
     "./js/**/*.js",
+    "./build.js",
   ],
   theme: {
     extend: {

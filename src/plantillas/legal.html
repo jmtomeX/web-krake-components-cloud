@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {{idiomaAuto}}
   <title>{{titulo}}</title>
   {{seo}}
   <link rel="icon" href="{{raiz}}favicon.ico" sizes="any">
@@ -11,13 +10,15 @@
   <link rel="stylesheet" href="{{raiz}}css/estilos.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
+  {{avisoIdioma}}
 
   <header class="bg-light-surface-container-lowest border-b border-light-outline-variant">
-    <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center">
+    <div class="max-w-7xl mx-auto px-4 sm:px-page-margin h-16 flex items-center justify-between gap-2 sm:gap-gutter-md">
       <a href="{{url:index}}" class="flex items-center gap-gutter-sm rounded">
         <img src="{{raiz}}img/logo-64.png" width="32" height="32" alt="" class="w-8 h-8">
-        <span class="font-display text-[22px] leading-none tracking-wide">Kraken <span class="text-light-primary">Components</span></span>
+        <span class="font-display text-[18px] sm:text-[22px] leading-none tracking-wide whitespace-nowrap">Kraken <span class="text-light-primary">Components</span></span>
       </a>
+      {{selectorIdioma}}
     </div>
   </header>
 

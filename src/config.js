@@ -7,8 +7,8 @@
    - paginas: nombre del archivo de cada página en cada idioma.
    ========================================================= */
 module.exports = {
-  // CAMBIAR antes de publicar por el dominio real (p. ej. "https://www.krakencomponents.com")
-  dominio: "https://www.tudominio.com",
+  // Dominio público, sin barra final
+  dominio: "https://kraken-components.cloud",
 
   // Color de la barra del navegador en móviles
   colorTema: "#0d1b26",

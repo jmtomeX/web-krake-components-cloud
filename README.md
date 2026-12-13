@@ -3,10 +3,10 @@
 Página de presentación del programa **Kraken Components** (control horario, fichaje, planificación,
 vacaciones, obras y facturación), basada en el diseño de `kraken_components_web_principal.html`.
 
-- **Dos idiomas, sin botón:** se generan dos páginas estáticas, `/` (español) y `/fr/` (francés).
-  Al entrar, un script mínimo mira los idiomas del navegador: si el primero entre español y francés
-  es el otro idioma, redirige a su versión. Si el navegador no tiene ninguno de los dos (por ejemplo,
-  inglés, o el robot de Google), no redirige; así Google indexa las dos versiones por separado.
+- **Dos idiomas:** se generan dos páginas estáticas, `/` (español) y `/fr/` (francés), enlazadas con
+  hreflang. Cada página tiene un selector ES | FR en la cabecera. No se redirige según el navegador
+  (Google lo desaconseja): si el navegador prefiere el otro idioma, sale un aviso arriba para cambiar.
+  La elección se recuerda en el navegador (`kraken_idioma`).
 - **Fuentes y colores de la marca:** Anton (títulos) e Inter (texto), servidas desde `fuentes/`
   (sin Google Fonts), y la paleta Kraken (`#00a3a3`, `#007f80`, `#2ee6d6`, `#0d1b26`).
 - **Formulario de contacto** con Web3Forms, hCaptcha, campo trampa y tiempo mínimo antispam.
@@ -48,12 +48,13 @@ Mientras editas estilos puedes dejar `npm run dev` abierto (recompila el CSS al 
 | Datos de la empresa y del alojamiento (lo marcado entre `[corchetes]`) | `src/legal/es/*.html` y `src/legal/fr/*.html` |
 
 Después, sube **el contenido de `dist/`** a la raíz del servidor y envía el sitemap
-(`https://tu-dominio/sitemap.xml`) en Google Search Console.
+(`https://kraken-components.cloud/sitemap.xml`) en Google Search Console.
 
 ## Ver la web en local
 
 Sirve `dist/` con un servidor local (por ejemplo `npx serve dist`) y abre la dirección que indique.
-Para probar la versión francesa, pon el francés como primer idioma del navegador o abre `/fr/`.
+Para probar la versión francesa, usa el selector ES | FR o abre `/fr/`. Para volver a ver el aviso de idioma,
+borra `kraken_idioma` del almacenamiento local del navegador.
 
 ## Estructura
 

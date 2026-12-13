@@ -12,16 +12,18 @@
      dist/css, dist/js, dist/fuentes, dist/img
      dist/sitemap.xml, robots.txt, site.webmanifest, favicon.ico
 
-   No hay selector de idioma: cada página lleva un script mínimo
-   que, si el navegador prefiere el otro idioma (es/fr), redirige
-   a su versión. Los buscadores reciben las dos versiones enlazadas
-   con hreflang.
+   Cada página lleva un selector de idioma (ES | FR) en la cabecera.
+   No se redirige según el idioma del navegador (Google lo
+   desaconseja): si el navegador prefiere el otro idioma, sale un
+   aviso arriba para cambiar. La elección se recuerda en el
+   navegador (localStorage «kraken_idioma»). Los buscadores reciben
+   las dos versiones enlazadas con hreflang.
 
    Marcadores en plantillas, textos y contenido legal:
      {{clave}}       texto del idioma (puede llevar HTML)
      {{attr:clave}}  texto escapado para usarlo dentro de un atributo
      {{url:pagina}}  enlace a otra página del mismo idioma (index, privacidad, aviso)
-     {{lang}} {{raiz}} {{seo}} {{idiomaAuto}} {{titulo}} {{contenido}} {{textosJs}} {{jsonld}}
+     {{lang}} {{raiz}} {{seo}} {{selectorIdioma}} {{avisoIdioma}} {{titulo}} {{contenido}} {{textosJs}} {{jsonld}}
    Si falta un texto en algún idioma, el generador se detiene y lo indica.
    ========================================================= */
 const fs = require("fs");
@@ -67,13 +69,41 @@ if (faltan) process.exit(1);
 
 // ----- Bloques generados -----
 
-// Redirección automática según el idioma del navegador.
-// Toma el primer idioma de la lista del navegador que sea es o fr.
-// Si no hay ninguno (p. ej. inglés, o el robot de Google) no redirige:
-// así cada versión se puede indexar y compartir por separado.
-function idiomaAuto(lang, id) {
-  const destinos = Object.fromEntries(IDIOMAS.filter((l) => l !== lang).map((l) => [l, rutaRelativa(lang, l, id)]));
-  return `<script>(function(){var d=${JSON.stringify(destinos)},l=navigator.languages||[navigator.language||""];for(var i=0;i<l.length;i++){var c=String(l[i]).slice(0,2).toLowerCase();if(c==="${lang}")return;if(d[c]){location.replace(d[c]+location.hash);return}}})();</script>`;
+// Selector de idioma de la cabecera: el idioma actual marcado y enlaces a los demás.
+function selectorIdioma(lang, id) {
+  const opciones = IDIOMAS.map((l) => {
+    const nombre = `<span aria-hidden="true">${l.toUpperCase()}</span><span class="sr-only">${config.idiomas[l].nombre}</span>`;
+    if (l === lang) {
+      return `<span aria-current="true" lang="${l}" class="px-2 sm:px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary">${nombre}</span>`;
+    }
+    return `<a href="${rutaRelativa(lang, l, id)}" hreflang="${l}" lang="${l}" data-idioma="${l}" class="px-2 sm:px-2.5 py-1 rounded-full text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">${nombre}</a>`;
+  }).join("");
+  return `<div role="group" aria-label="${escaparAttr(textos[lang]["lang.aria"])}" class="shrink-0 inline-flex items-center p-0.5 rounded-full border border-light-outline-variant bg-light-surface-container-low font-label text-label-md">${opciones}</div>`;
+}
+
+// Aviso para cambiar de idioma (sin redirigir: Google desaconseja redirigir según el navegador).
+// Sale si la persona eligió antes el otro idioma o, sin elección, si su navegador lo prefiere.
+// Va escrito en el idioma propuesto. Elegir o cerrar se recuerda en localStorage («kraken_idioma»).
+function avisoIdioma(lang, id) {
+  const otros = Object.fromEntries(IDIOMAS.filter((l) => l !== lang).map((l) => [l, {
+    url: rutaRelativa(lang, l, id),
+    texto: sinEtiquetas(textos[l]["lang.suggest"]),
+    ir: sinEtiquetas(textos[l]["lang.suggestGo"]),
+  }]));
+  const json = JSON.stringify(otros).replace(/</g, "\\u003c");
+  return `<div id="aviso-idioma" hidden class="bg-light-inverse-surface text-light-inverse-on-surface">
+    <div class="max-w-7xl mx-auto px-page-margin py-2 flex items-center justify-center gap-gutter-md font-body text-body-sm">
+      <span data-aviso-texto></span>
+      <a data-aviso-ir class="font-label text-label-md text-light-inverse-primary underline underline-offset-4 whitespace-nowrap hover:text-white"></a>
+      <button type="button" data-aviso-cerrar class="shrink-0 w-8 h-8 inline-flex items-center justify-center rounded-full hover:bg-white/10" aria-label="${escaparAttr(textos[lang]["lang.close"])}"><span aria-hidden="true">✕</span></button>
+    </div>
+  </div>
+  <script>(function(){var K="kraken_idioma",A="${lang}",D=${json},g=function(){try{return localStorage.getItem(K)}catch(e){}},s=function(v){try{localStorage.setItem(K,v)}catch(e){}};
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-idioma]");if(a)s(a.getAttribute("data-idioma"))});
+var p=g();if(!p){var l=navigator.languages||[navigator.language||""];for(var i=0;i<l.length&&!p;i++){var c=String(l[i]).slice(0,2).toLowerCase();if(c===A||D[c])p=c}}
+if(!p||p===A||!D[p])return;var b=document.getElementById("aviso-idioma"),o=D[p],t=b.querySelector("[data-aviso-texto]"),a=b.querySelector("[data-aviso-ir]");
+t.textContent=o.texto;t.lang=p;a.textContent=o.ir;a.lang=p;a.hreflang=p;a.href=o.url+location.hash;a.setAttribute("data-idioma",p);
+b.querySelector("[data-aviso-cerrar]").addEventListener("click",function(){s(A);b.hidden=true});b.hidden=false})();</script>`;
 }
 
 function bloqueSeo(lang, id) {
@@ -220,7 +250,8 @@ for (const [id, pagina] of Object.entries(config.paginas)) {
     const variables = {
       lang,
       raiz: subir(lang),
-      idiomaAuto: idiomaAuto(lang, id),
+      selectorIdioma: selectorIdioma(lang, id),
+      avisoIdioma: avisoIdioma(lang, id),
       seo: bloqueSeo(lang, id),
       jsonld: jsonLd(lang, id),
       titulo: textos[lang][`${id}.title`] ?? textos[lang]["meta.title"],
