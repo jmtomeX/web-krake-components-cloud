@@ -345,7 +345,8 @@ module.exports = {
   "form.send": "Envoyer le message",
   "form.legal": "<p><b>Responsable :</b> Kraken Components (France). <b>Finalité :</b> répondre à votre demande et vous envoyer les informations ou le devis demandés. <b>Base juridique :</b> votre consentement et les mesures précontractuelles que vous sollicitez. <b>Destinataires :</b> aucune cession à des tiers, hormis les prestataires qui font fonctionner le formulaire (hébergement et messagerie du site, et hCaptcha). <b>Droits :</b> accès, rectification, effacement, opposition, limitation, portabilité et réclamation auprès de la CNIL, comme indiqué dans la <a href=\"{{url:privacidad}}\" target=\"_blank\" rel=\"noopener\">politique de confidentialité</a>.</p>",
   "msg.sending": "Envoi…",
-  "msg.ok": "Merci ! Nous avons bien reçu votre message et vous répondrons rapidement.",
+  // Aviso de spam: quitarlo cuando los correos salgan desde una dirección del dominio (SPF/DKIM)
+  "msg.ok": "Merci ! Nous avons bien reçu votre message et vous répondrons rapidement. Nous vous avons envoyé une confirmation par e-mail : si vous ne la voyez pas d’ici quelques minutes, vérifiez vos courriers indésirables (spam).",
   "msg.error": "Le message n’a pas pu être envoyé. Veuillez réessayer.",
   "msg.net": "Erreur de connexion. Vérifiez votre connexion Internet et réessayez.",
   "msg.rate": "Vous avez envoyé plusieurs messages d’affilée. Patientez quelques minutes et réessayez.",
