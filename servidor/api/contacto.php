@@ -6,7 +6,8 @@
    de un archivo .env FUERA de la carpeta pública del servidor
    (por defecto, la carpeta superior a la raíz de la web).
    Ver .env.example y README («Publicar en Hostinger VPS»).
-   Requiere PHP 8.1 o superior (extensiones openssl y, opcional, curl).
+   Requiere PHP 8.1 o superior (extensiones openssl y mbstring; curl, opcional).
+   Diseño de los correos: correos.php.
    ========================================================= */
 declare(strict_types=1);
 
@@ -134,6 +135,9 @@ $verificacion = is_string($respuesta) ? json_decode($respuesta, true) : null;
 if (empty($verificacion['success'])) responder(422, false, 'captcha');
 
 // ----- Correo -----
+require __DIR__ . '/correos.php';
+date_default_timezone_set('Europe/Paris');
+$sitioWeb = $sitio !== '' ? $sitio : 'https://kraken-components.cloud';
 $idiomaCorto = str_starts_with(mb_strtolower($idioma), 'fr') ? 'FR' : 'ES';
 $asunto = "[$tipo · $idiomaCorto] $nombre" . ($empresa !== '' ? " ($empresa)" : '');
 $cuerpo = implode("\n", array_filter([
@@ -155,8 +159,12 @@ $cuerpo = implode("\n", array_filter([
     "IP: $ip",
 ], fn($l) => $l !== null));
 
+$destinatarios = array_values(array_filter(array_map('trim', explode(',', $cfg('MAIL_TO')))));
+$aviso = correoAviso(compact('tipo', 'nombre', 'empresa', 'email', 'telefono', 'trabajadores', 'mensaje', 'idioma', 'idiomaCorto', 'ip'), $sitioWeb, $asunto);
+
+// 1) Aviso a Kraken: si falla, el visitante ve el error
 try {
-    enviarSmtp($cfg, $email, $nombre, $asunto, $cuerpo);
+    enviarSmtp($cfg, $destinatarios, $email, $nombre, $asunto, $aviso['html'], $cuerpo);
 } catch (Throwable $e) {
     error_log('contacto.php: error SMTP: ' . $e->getMessage());
     responder(502, false, 'mail');
@@ -164,12 +172,28 @@ try {
 
 $envios[] = $ahora;
 @file_put_contents($archivoIp, implode(',', $envios), LOCK_EX);
+
+// 2) Confirmación a quien escribe, en su idioma. Si falla (buzón inexistente…), solo se anota:
+//    el mensaje ya ha llegado a Kraken. No repite el texto del mensaje para que el formulario
+//    no sirva para mandar contenido ajeno a terceros.
+try {
+    $conf = correoConfirmacion(strtolower($idiomaCorto), $sitioWeb, $nombre, $tipo, $empresa);
+    enviarSmtp($cfg, [$email], $destinatarios[0], $cfg('MAIL_FROM_NAME', 'Kraken Components'), $conf['asunto'], $conf['html'], $conf['texto'], true);
+} catch (Throwable $e) {
+    error_log('contacto.php: no se pudo enviar la confirmación: ' . $e->getMessage());
+}
+
 responder(200, true);
 
 /* =========================================================
    CLIENTE SMTP MÍNIMO (SSL en el puerto 465 o STARTTLS en el 587)
    ========================================================= */
-function enviarSmtp(callable $cfg, string $responderA, string $nombreRemitente, string $asunto, string $cuerpo): void
+/**
+ * Envía un correo HTML con su versión en texto plano.
+ * $para: destinatarios; $responderA / $nombreResponder: a quién va la respuesta;
+ * $automatico: marca el correo como respuesta automática (evita bucles con autorespondedores).
+ */
+function enviarSmtp(callable $cfg, array $para, string $responderA, string $nombreResponder, string $asunto, string $html, string $texto, bool $automatico = false): void
 {
     $host = $cfg('SMTP_HOST');
     $puerto = (int) $cfg('SMTP_PORT', '465');
@@ -182,7 +206,7 @@ function enviarSmtp(callable $cfg, string $responderA, string $nombreRemitente, 
     $usuario = $cfg('SMTP_USER');
     $de = $cfg('MAIL_FROM', $usuario);
     $deNombre = $cfg('MAIL_FROM_NAME', 'Web Kraken Components');
-    $para = array_filter(array_map('trim', explode(',', $cfg('MAIL_TO'))));
+    if (!$para) throw new RuntimeException('Sin destinatarios');
 
     $contexto = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'SNI_enabled' => true, 'peer_name' => $host]]);
     $remoto = ($seguridad === 'ssl' ? 'ssl://' : 'tcp://') . "$host:$puerto";
@@ -226,18 +250,23 @@ function enviarSmtp(callable $cfg, string $responderA, string $nombreRemitente, 
 
     // Cabeceras: todo lo que viene del visitante va codificado (sin riesgo de inyectar cabeceras)
     $mime = fn(string $t) => '=?UTF-8?B?' . base64_encode($t) . '?=';
+    $limite = 'kraken-' . bin2hex(random_bytes(8));
     $cabeceras = [
         'Date: ' . date('r'),
         'From: ' . $mime($deNombre) . " <$de>",
         'To: ' . implode(', ', array_map(fn($d) => "<$d>", $para)),
-        'Reply-To: ' . $mime($nombreRemitente) . " <$responderA>",
+        'Reply-To: ' . $mime($nombreResponder) . " <$responderA>",
         'Subject: ' . $mime($asunto),
         'Message-ID: <' . bin2hex(random_bytes(12)) . "@$dominio>",
         'MIME-Version: 1.0',
-        'Content-Type: text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding: base64',
+        "Content-Type: multipart/alternative; boundary=\"$limite\"",
     ];
-    fwrite($s, implode("\r\n", $cabeceras) . "\r\n\r\n" . chunk_split(base64_encode($cuerpo), 76, "\r\n") . ".\r\n");
+    if ($automatico) $cabeceras[] = 'Auto-Submitted: auto-replied';
+    // Texto plano primero y HTML después: el cliente muestra la última versión que sepa leer
+    $parte = fn(string $tipo, string $contenido) => "--$limite\r\nContent-Type: $tipo; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+        . chunk_split(base64_encode($contenido), 76, "\r\n");
+    $cuerpo = $parte('text/plain', $texto) . $parte('text/html', $html) . "--$limite--\r\n";
+    fwrite($s, implode("\r\n", $cabeceras) . "\r\n\r\n" . $cuerpo . ".\r\n");
     $orden(null, [250]);
     $orden('QUIT', [221]);
     fclose($s);
