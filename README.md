@@ -54,7 +54,7 @@ Después, sigue «Publicar en Hostinger VPS» y envía el sitemap
 
 ## Publicar en Hostinger VPS
 
-El formulario necesita **PHP 8.1 o superior** (con `openssl`; `curl` es opcional). La parte pública es el
+El formulario necesita **PHP 8.1 o superior** (con `openssl` y `mbstring`; `curl` es opcional. En Ubuntu: `apt install php-fpm php-mbstring php-curl`). La parte pública es el
 contenido de `dist/`; el `.env` va **un nivel por encima**, fuera de la carpeta pública:
 
 ```

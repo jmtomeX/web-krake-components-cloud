@@ -14,9 +14,8 @@ module.exports = {
   colorTema: "#0d1b26",
 
   // Clave de sitio de hCaptcha (PÚBLICA: va en la página). La secreta va solo en el .env del VPS.
-  // La de abajo es la de pruebas oficial de hCaptcha: acepta siempre. Cámbiala por la tuya
-  // (https://dashboard.hcaptcha.com) antes de publicar.
-  hcaptchaSitekey: "10000000-ffff-ffff-ffff-000000000001",
+  // Para probar en local se puede usar la de pruebas oficial: 10000000-ffff-ffff-ffff-000000000001
+  hcaptchaSitekey: "d69e7bca-cc88-4348-a5ac-18a46fa49c7c",
 
   idiomas: {
     es: { nombre: "Español", locale: "es_ES" },
