@@ -1,17 +1,37 @@
-name: Deploy a GitHub Pages
+# =========================================================
+# DESPLIEGUE EN PRODUCCIÓN (VPS de Hostinger)
+# Cada push a «main» compila la web y sube dist/ al VPS.
+# También se puede lanzar a mano: pestaña Actions → «Desplegar en producción» → Run workflow.
+#
+# La clave (secreto VPS_DEPLOY_KEY) es del usuario «deploy-web» del VPS y SOLO puede
+# sincronizar archivos dentro de /var/www/kraken/public_html (rrsync): sin terminal,
+# sin acceso al .env ni a las aplicaciones.
+# =========================================================
+name: Desplegar en producción
 
 on:
   push:
-    branches: ["main"] # Cambia a "master" si tu rama principal se llama así
+    branches: ["main"]
+  workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+# Un despliegue cada vez: si llega otro push, espera a que termine el anterior
+concurrency:
+  group: produccion
+  cancel-in-progress: false
+
+env:
+  VPS: 189.105.60.194
+  # Huella del servidor: GitHub solo se conecta si el VPS es realmente el nuestro
+  HUELLA_VPS: "189.105.60.194 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJfvPNpzGMykH4vcsXMeztRn4eD4WGRFK9XtSnVP2ntM"
+  WEB: https://kraken-components.cloud
 
 jobs:
-  build-and-deploy:
+  desplegar:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
@@ -20,17 +40,54 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: npm
 
       - name: Instalar y compilar
         run: |
-          npm install
+          npm ci
           npm run build
 
-      - name: Subir carpeta dist
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./dist
+      - name: Comprobar que no se sube nada secreto
+        run: |
+          if find dist -name ".env*" | grep -q .; then
+            echo "::error::dist/ contiene un archivo .env: no se despliega"; exit 1
+          fi
 
-      - name: Desplegar en GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Preparar la clave SSH
+        env:
+          CLAVE: ${{ secrets.VPS_DEPLOY_KEY }}
+        run: |
+          if [ -z "$CLAVE" ]; then echo "::error::Falta el secreto VPS_DEPLOY_KEY (Settings → Secrets and variables → Actions)"; exit 1; fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CLAVE" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          echo "$HUELLA_VPS" > ~/.ssh/known_hosts
+
+      - name: Subir dist/ al VPS
+        # -c: compara por contenido (en cada ejecución las fechas de los archivos son nuevas)
+        # --delete: borra del servidor lo que ya no existe en dist/ (el .env está fuera, no se toca)
+        run: |
+          rsync -rlptzc --delete --chmod=D755,F644 --stats \
+            -e "ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            dist/ "deploy-web@$VPS:/"
+
+      - name: Comprobar la web publicada
+        run: |
+          comprobar() { # url código-esperado
+            local codigo
+            codigo=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$1")
+            echo "$1 → $codigo (esperado $2)"
+            [ "$codigo" = "$2" ]
+          }
+          comprobar "$WEB/" 200
+          comprobar "$WEB/fr/" 200
+          comprobar "$WEB/.env" 404
+          # El formulario responde 422 a un envío vacío: PHP funciona
+          codigo=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 -X POST "$WEB/api/contacto.php" \
+            -H "Origin: $WEB" -H "Content-Type: application/json" -d '{}')
+          echo "formulario → $codigo (esperado 422)"
+          [ "$codigo" = "422" ]
+
+      - name: Borrar la clave
+        if: always()
+        run: rm -f ~/.ssh/deploy

@@ -97,8 +97,21 @@ Con **Apache/LiteSpeed** ya protege `dist/.htaccess` (bloquea los archivos ocult
 
 Comprobación rápida, desde tu ordenador: `https://kraken-components.cloud/.env` debe dar **403 o 404**, nunca el contenido.
 
-> El despliegue automático a GitHub Pages (`.github/workflows/deploy.yml`) sigue funcionando para ver la web,
-> pero allí no hay PHP: el formulario solo envía en el VPS.
+### Despliegue automático (GitHub Actions)
+
+Cada `git push` a `main` publica la web en el VPS (`.github/workflows/deploy.yml`): compila, sube `dist/` con
+`rsync` y comprueba que la web, la versión francesa y el formulario responden y que `/.env` da 404. También se puede
+lanzar a mano en **Actions → Desplegar en producción → Run workflow**.
+
+- **Clave:** secreto `VPS_DEPLOY_KEY` del repositorio (Settings → Secrets and variables → Actions). Es la clave privada
+  del usuario `deploy-web` del VPS, que **solo** puede sincronizar archivos dentro de `/var/www/kraken/public_html`
+  (`rrsync` en su `authorized_keys`): no abre terminal ni puede leer el `.env` ni las aplicaciones.
+- **Huella del VPS:** está en el workflow (`HUELLA_VPS`). Si se reinstala el servidor, cambia: obtén la nueva con
+  `ssh-keyscan -t ed25519 189.105.60.194` y actualízala.
+- **Cambiar la clave:** crea otra (`ssh-keygen -t ed25519 -N "" -f deploy-web`), sustituye la línea de
+  `/home/deploy-web/.ssh/authorized_keys` en el VPS (manteniendo el prefijo `command="/usr/bin/rrsync …",restrict`) y
+  pega la privada en el secreto.
+- Lo que no está en `dist/` se borra del servidor (`--delete`); el `.env` está fuera de `public_html` y no se toca.
 
 ## Ver la web en local
 
