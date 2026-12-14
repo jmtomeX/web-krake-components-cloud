@@ -115,10 +115,11 @@
 
     <!-- ===== Vídeo promocional: todo el ancho, 16:9 =====
          Se carga al acercarse a la pantalla (data-src, js/video.js), se repite sin sonido y se puede pausar.
-         Sin JavaScript se ve el póster. Con «reducir movimiento» o ahorro de datos no arranca solo. -->
+         Sin JavaScript se ve el póster. Con «reducir movimiento» o ahorro de datos no arranca solo.
+         data-fin: segundo en el que vuelve a empezar (el vídeo acaba con el logo, que no se muestra). -->
     <section class="relative w-full aspect-video bg-light-inverse-surface overflow-hidden" aria-label="{{attr:video.aria}}">
       <video id="video-promo" class="absolute inset-0 w-full h-full object-cover" muted loop playsinline preload="none"
-        poster="{{raiz}}img/video-promo-poster.jpg" data-src="{{raiz}}video/promo-kraken.mp4" aria-label="{{attr:video.aria}}"></video>
+        poster="{{raiz}}img/video-promo-poster.jpg" data-src="{{raiz}}video/promo-kraken.mp4" data-fin="10.7" aria-label="{{attr:video.aria}}"></video>
       <button type="button" id="video-promo-boton" hidden data-pausar="{{attr:video.pause}}" data-reproducir="{{attr:video.play}}"
         class="absolute bottom-3 right-3 sm:bottom-5 sm:right-5 px-gutter-md py-2 rounded-full bg-light-inverse-surface/75 text-light-inverse-on-surface backdrop-blur font-label text-label-md hover:bg-light-inverse-surface transition-colors duration-state-change">{{video.pause}}</button>
     </section>

@@ -54,6 +54,23 @@
   video.addEventListener("play", actualizarBoton);
   video.addEventListener("pause", actualizarBoton);
 
+  // Corte del final (data-fin, en segundos): al llegar, vuelve al principio, así no se ve el logo del cierre.
+  // Se comprueba en cada fotograma (requestVideoFrameCallback) para que no asome ni uno; si el navegador
+  // no lo tiene, con timeupdate (unas 4 veces por segundo; por eso el corte deja algo de margen).
+  const fin = parseFloat(video.dataset.fin);
+  if (fin > 0) {
+    const volver = (t) => { if (t >= fin) video.currentTime = 0; };
+    if ("requestVideoFrameCallback" in video) {
+      const cadaFotograma = (_ahora, datos) => {
+        volver(datos.mediaTime);
+        video.requestVideoFrameCallback(cadaFotograma);
+      };
+      video.requestVideoFrameCallback(cadaFotograma);
+    } else {
+      video.addEventListener("timeupdate", () => volver(video.currentTime));
+    }
+  }
+
   // Arranca y para según esté en pantalla (y se adelanta un poco a la carga)
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(
