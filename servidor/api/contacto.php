@@ -257,7 +257,8 @@ function enviarSmtp(callable $cfg, array $para, string $responderA, string $nomb
         'To: ' . implode(', ', array_map(fn($d) => "<$d>", $para)),
         'Reply-To: ' . $mime($nombreResponder) . " <$responderA>",
         'Subject: ' . $mime($asunto),
-        'Message-ID: <' . bin2hex(random_bytes(12)) . "@$dominio>",
+        // El dominio del Message-ID debe ser el del remitente (si no, los filtros antispam lo penalizan)
+        'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . (substr(strrchr($de, '@') ?: '', 1) ?: $dominio) . '>',
         'MIME-Version: 1.0',
         "Content-Type: multipart/alternative; boundary=\"$limite\"",
     ];
