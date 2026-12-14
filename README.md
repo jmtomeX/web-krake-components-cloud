@@ -141,12 +141,12 @@ la herramienta saca los tamaños que usa la web. Hay dos imágenes distintas:
 
 | Opción | Imagen | Genera |
 |---|---|---|
-| `--logo` | El logo con el código QR (`logo-kraken-QR-final.png`) | Cabecera (`logo-64.png`), portada (`logo-192.png`) e imagen para redes sociales (`og-imagen.png`) |
+| `--logo` | El logo con el kraken y las marcas del QR (`logo final/logo-completo-qr-black.png`, fondo transparente) | Cabecera (`logo-64.png`), portada (`logo-192.png`) e imagen para redes sociales (`og-imagen.png`) |
 | `--iconos` | El kraken solo (`logo-kraken-icon-final.png`) | Pestaña del navegador (`favicon.ico` y PNG), accesos directos de iPhone, Android, Chrome y Edge, y `kraken.ico` (16–256 px) para accesos directos de Windows |
 
 ```
 node herramientas/generar-iconos.js --iconos "D:\KRAKEN-Components\Materiales\logo-kraken-icon-final.png"
-node herramientas/generar-iconos.js --logo   "D:\KRAKEN-Components\Materiales\logo-kraken-QR-final.png"
+node herramientas/generar-iconos.js --logo   "D:\KRAKEN-Components\Materiales\logo final\logo-completo-qr-black.png"
 npm run build
 ```
 

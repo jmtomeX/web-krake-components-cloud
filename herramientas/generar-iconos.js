@@ -1,7 +1,7 @@
 /* =========================================================
    GENERA EL LOGO Y LOS ICONOS DE LA WEB A PARTIR DE LOS ORIGINALES
    Uso (desde la carpeta del proyecto), uno o los dos a la vez:
-     node herramientas/generar-iconos.js --logo   "D:\KRAKEN-Components\Materiales\logo-kraken-QR-final.png"
+     node herramientas/generar-iconos.js --logo   "D:\KRAKEN-Components\Materiales\logo final\logo-completo-qr-black.png"
      node herramientas/generar-iconos.js --iconos "D:\KRAKEN-Components\Materiales\logo-kraken-icon-final.png"
    Después: npm run build
 
@@ -49,8 +49,8 @@ const FONDO = "#ffffff";
    Salida: [nombre, ancho, alto, ¿recortado?, ¿con fondo?] */
 const GRUPOS = {
   logo: {
-    // Centrado en el QR con el pulpo: en tamaños pequeños se lee mejor que con el margen de papel
-    recorte: { x: 50 / 2048, y: 50 / 2048, lado: 1950 / 2048 },
+    // Ajustado al dibujo (kraken y marcas del QR, x 120–1926 e y 126–1944 de 2048) con un margen pequeño
+    recorte: { x: 93 / 2048, y: 105 / 2048, lado: 1860 / 2048 },
     salidas: [
       ["logo-64.png", 64, 64, true],              // cabecera (32 px, doble densidad)
       ["logo-192.png", 192, 192, true],           // portada (96 px, doble densidad)
