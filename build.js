@@ -9,7 +9,7 @@
 
      dist/index.html, privacidad.html, aviso-legal.html   → español
      dist/fr/index.html, confidentialite.html…            → francés
-     dist/css, dist/js, dist/fuentes, dist/img
+     dist/css, dist/js, dist/fuentes, dist/img, dist/video
      dist/sitemap.xml, robots.txt, site.webmanifest, favicon.ico
 
    Cada página lleva un selector de idioma (ES | FR) en la cabecera.
@@ -270,7 +270,7 @@ for (const [id, pagina] of Object.entries(config.paginas)) {
 }
 
 // Recursos estáticos
-for (const dir of ["css", "js", "fuentes", "img"]) fs.cpSync(path.join(RAIZ, dir), path.join(DIST, dir), { recursive: true });
+for (const dir of ["css", "js", "fuentes", "img", "video"]) fs.cpSync(path.join(RAIZ, dir), path.join(DIST, dir), { recursive: true });
 // Parte de servidor (formulario en PHP y .htaccess): sin claves, que van en el .env del VPS
 fs.cpSync(path.join(RAIZ, "servidor"), DIST, { recursive: true });
 // Los navegadores piden /favicon.ico en la raíz aunque no se enlace
