@@ -1169,7 +1169,7 @@
           </ul>
         </div>
 
-        <form id="contactForm" class="lg:col-span-7 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-lg" novalidate>
+        <form id="contactForm" data-endpoint="{{raiz}}api/contacto.php" class="lg:col-span-7 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-lg" novalidate>
           <!-- Campo trampa antispam: los bots lo rellenan, las personas no lo ven -->
           <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <!-- Idioma de la página desde la que escribe el visitante -->
@@ -1221,7 +1221,7 @@
           </label>
 
           <!-- Captcha (lo pinta js/antispam.js) -->
-          <div id="captcha" class="captcha" aria-live="polite"></div>
+          <div id="captcha" class="captcha" data-sitekey="{{hcaptchaSitekey}}" aria-live="polite"></div>
 
           <div class="flex flex-wrap items-center gap-gutter-md">
             <button type="submit" id="contactBtn" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-inverse-surface disabled:opacity-60 disabled:cursor-wait transition-colors duration-state-change">{{form.send}}</button>

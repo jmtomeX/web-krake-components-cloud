@@ -1,0 +1,244 @@
+<?php
+/* =========================================================
+   FORMULARIO DE CONTACTO — RECEPCIÓN EN EL SERVIDOR
+   Recibe el formulario de la web, comprueba el antispam y
+   envía el mensaje por SMTP. Las claves NO están aquí: se leen
+   de un archivo .env FUERA de la carpeta pública del servidor
+   (por defecto, la carpeta superior a la raíz de la web).
+   Ver .env.example y README («Publicar en Hostinger VPS»).
+   Requiere PHP 8.1 o superior (extensiones openssl y, opcional, curl).
+   ========================================================= */
+declare(strict_types=1);
+
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store');
+
+/** Respuesta JSON y fin. $codigo: clave de error que la web traduce. */
+function responder(int $http, bool $ok, string $codigo = ''): never
+{
+    http_response_code($http);
+    echo json_encode(['success' => $ok, 'code' => $codigo]);
+    exit;
+}
+
+/** Lee un .env sencillo (CLAVE=valor, comentarios con #, comillas opcionales). */
+function leerEnv(string $ruta): array
+{
+    if (!is_file($ruta) || !is_readable($ruta)) return [];
+    $vars = [];
+    foreach (file($ruta, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $linea) {
+        $linea = trim($linea);
+        if ($linea === '' || str_starts_with($linea, '#') || !str_contains($linea, '=')) continue;
+        [$clave, $valor] = array_map('trim', explode('=', $linea, 2));
+        if (strlen($valor) >= 2 && ($valor[0] === '"' || $valor[0] === "'") && $valor[-1] === $valor[0]) {
+            $valor = substr($valor, 1, -1);
+        }
+        $vars[$clave] = $valor;
+    }
+    return $vars;
+}
+
+// ----- Configuración -----
+// Ruta del .env: variable de entorno KRAKEN_ENV o, por defecto, ../../.env
+// (dist/api/contacto.php → la carpeta que contiene la raíz pública).
+$rutaEnv = getenv('KRAKEN_ENV') ?: dirname(__DIR__, 2) . '/.env';
+$env = leerEnv($rutaEnv);
+$cfg = fn(string $k, string $def = ''): string => (string) ($env[$k] ?? getenv($k) ?: $def);
+
+foreach (['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'MAIL_TO', 'HCAPTCHA_SECRET'] as $obligatoria) {
+    if ($cfg($obligatoria) === '') {
+        error_log("contacto.php: falta $obligatoria en $rutaEnv");
+        responder(500, false, 'config');
+    }
+}
+
+// ----- Solo POST y desde nuestra web -----
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: POST');
+    responder(405, false, 'method');
+}
+$sitio = rtrim($cfg('SITE_URL'), '/');
+if ($sitio !== '') {
+    $origen = $_SERVER['HTTP_ORIGIN'] ?? '';
+    if ($origen === '' && !empty($_SERVER['HTTP_REFERER'])) {
+        $p = parse_url($_SERVER['HTTP_REFERER']);
+        $origen = ($p['scheme'] ?? '') . '://' . ($p['host'] ?? '') . (isset($p['port']) ? ':' . $p['port'] : '');
+    }
+    $permitidos = array_filter(array_map(fn($u) => rtrim(trim($u), '/'), explode(',', $sitio . ',' . $cfg('SITE_URL_EXTRA'))));
+    if (!in_array($origen, $permitidos, true)) responder(403, false, 'origin');
+}
+
+// ----- Datos (JSON o formulario clásico) -----
+$bruto = file_get_contents('php://input', false, null, 0, 20000) ?: '';
+$datos = str_contains($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') ? (json_decode($bruto, true) ?: []) : $_POST;
+$campo = function (string $k, int $max) use ($datos): string {
+    $v = is_string($datos[$k] ?? null) ? trim($datos[$k]) : '';
+    $v = preg_replace('/[^\P{C}\n\t]/u', '', $v) ?? ''; // quita caracteres de control (salvo saltos y tabuladores)
+    return mb_substr($v, 0, $max);
+};
+
+// Campo trampa: las personas no lo ven; si viene marcado, se finge éxito y no se envía nada
+if (!empty($datos['botcheck'])) responder(200, true);
+
+// ----- Límite de envíos por IP (5 cada 10 minutos) -----
+$ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+$dirLimite = sys_get_temp_dir() . '/kraken-contacto';
+if (!is_dir($dirLimite)) @mkdir($dirLimite, 0700, true);
+$archivoIp = $dirLimite . '/' . hash('sha256', $ip . $cfg('HCAPTCHA_SECRET'));
+$ahora = time();
+$envios = array_filter(
+    is_file($archivoIp) ? array_map('intval', explode(',', (string) file_get_contents($archivoIp))) : [],
+    fn($t) => $t > $ahora - 600
+);
+if (count($envios) >= 5) responder(429, false, 'rate');
+
+// ----- Validación -----
+$tiposValidos = ['Solicitar demo', 'Pedir presupuesto', 'Soporte técnico', 'Otra consulta'];
+$tipo = $campo('tipo', 40);
+$nombre = $campo('name', 100);
+$empresa = $campo('empresa', 120);
+$email = $campo('email', 150);
+$telefono = $campo('telefono', 30);
+$trabajadores = $campo('trabajadores', 10);
+$mensaje = $campo('message', 3000);
+$idioma = $campo('idioma', 20);
+$acepta = $campo('acepta_privacidad', 5);
+
+if (!in_array($tipo, $tiposValidos, true)) $tipo = 'Otra consulta';
+if ($nombre === '' || $mensaje === '' || $acepta === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    responder(422, false, 'invalid');
+}
+
+// ----- hCaptcha: se verifica aquí con la clave secreta -----
+$token = $campo('h-captcha-response', 5000);
+if ($token === '') responder(422, false, 'captcha');
+$peticion = http_build_query([
+    'secret' => $cfg('HCAPTCHA_SECRET'),
+    'response' => $token,
+    'remoteip' => $ip,
+    'sitekey' => $cfg('HCAPTCHA_SITEKEY'),
+]);
+$respuesta = false;
+if (function_exists('curl_init')) {
+    $ch = curl_init('https://api.hcaptcha.com/siteverify');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $peticion, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+    $respuesta = curl_exec($ch);
+    curl_close($ch);
+} else {
+    $respuesta = @file_get_contents('https://api.hcaptcha.com/siteverify', false, stream_context_create([
+        'http' => ['method' => 'POST', 'header' => "Content-Type: application/x-www-form-urlencoded\r\n", 'content' => $peticion, 'timeout' => 10],
+    ]));
+}
+$verificacion = is_string($respuesta) ? json_decode($respuesta, true) : null;
+if (empty($verificacion['success'])) responder(422, false, 'captcha');
+
+// ----- Correo -----
+$idiomaCorto = str_starts_with(mb_strtolower($idioma), 'fr') ? 'FR' : 'ES';
+$asunto = "[$tipo · $idiomaCorto] $nombre" . ($empresa !== '' ? " ($empresa)" : '');
+$cuerpo = implode("\n", array_filter([
+    "Nuevo mensaje desde la web de Kraken Components",
+    str_repeat('-', 48),
+    "Tipo de consulta: $tipo",
+    "Nombre: $nombre",
+    $empresa !== '' ? "Empresa: $empresa" : null,
+    "Email: $email",
+    $telefono !== '' ? "Teléfono: $telefono" : null,
+    $trabajadores !== '' ? "Número de trabajadores: $trabajadores" : null,
+    "Idioma de la web: $idioma",
+    '',
+    'Mensaje:',
+    $mensaje,
+    '',
+    str_repeat('-', 48),
+    'Política de privacidad: aceptada el ' . gmdate('Y-m-d H:i:s') . ' UTC',
+    "IP: $ip",
+], fn($l) => $l !== null));
+
+try {
+    enviarSmtp($cfg, $email, $nombre, $asunto, $cuerpo);
+} catch (Throwable $e) {
+    error_log('contacto.php: error SMTP: ' . $e->getMessage());
+    responder(502, false, 'mail');
+}
+
+$envios[] = $ahora;
+@file_put_contents($archivoIp, implode(',', $envios), LOCK_EX);
+responder(200, true);
+
+/* =========================================================
+   CLIENTE SMTP MÍNIMO (SSL en el puerto 465 o STARTTLS en el 587)
+   ========================================================= */
+function enviarSmtp(callable $cfg, string $responderA, string $nombreRemitente, string $asunto, string $cuerpo): void
+{
+    $host = $cfg('SMTP_HOST');
+    $puerto = (int) $cfg('SMTP_PORT', '465');
+    // ssl (465) o tls (STARTTLS, 587). «none» (sin cifrar) solo se admite contra un servidor local de pruebas.
+    $seguridad = strtolower($cfg('SMTP_SECURE', $puerto === 465 ? 'ssl' : 'tls'));
+    if (!in_array($seguridad, ['ssl', 'tls', 'none'], true)) throw new RuntimeException("SMTP_SECURE no válido: $seguridad");
+    if ($seguridad === 'none' && !in_array($host, ['127.0.0.1', 'localhost'], true)) {
+        throw new RuntimeException('SMTP_SECURE=none solo se permite con un servidor SMTP local');
+    }
+    $usuario = $cfg('SMTP_USER');
+    $de = $cfg('MAIL_FROM', $usuario);
+    $deNombre = $cfg('MAIL_FROM_NAME', 'Web Kraken Components');
+    $para = array_filter(array_map('trim', explode(',', $cfg('MAIL_TO'))));
+
+    $contexto = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'SNI_enabled' => true, 'peer_name' => $host]]);
+    $remoto = ($seguridad === 'ssl' ? 'ssl://' : 'tcp://') . "$host:$puerto";
+    $s = @stream_socket_client($remoto, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $contexto);
+    if (!$s) throw new RuntimeException("No se pudo conectar a $remoto: $errstr");
+    stream_set_timeout($s, 15);
+
+    $leer = function () use ($s): string {
+        $todo = '';
+        while (($linea = fgets($s, 1024)) !== false) {
+            $todo .= $linea;
+            if (strlen($linea) < 4 || $linea[3] !== '-') break; // última línea de la respuesta
+        }
+        return $todo;
+    };
+    $orden = function (?string $cmd, array $esperados) use ($s, $leer): string {
+        if ($cmd !== null) fwrite($s, $cmd . "\r\n");
+        $r = $leer();
+        if (!in_array((int) substr($r, 0, 3), $esperados, true)) {
+            throw new RuntimeException('SMTP: ' . trim($r) . ($cmd !== null && !str_starts_with($cmd, 'AUTH') ? " (tras «$cmd»)" : ''));
+        }
+        return $r;
+    };
+
+    $dominio = parse_url($cfg('SITE_URL'), PHP_URL_HOST) ?: 'localhost';
+    $orden(null, [220]);
+    $orden("EHLO $dominio", [250]);
+    if ($seguridad === 'tls') {
+        $orden('STARTTLS', [220]);
+        if (!stream_socket_enable_crypto($s, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)) {
+            throw new RuntimeException('No se pudo activar STARTTLS');
+        }
+        $orden("EHLO $dominio", [250]);
+    }
+    $orden('AUTH LOGIN', [334]);
+    $orden(base64_encode($usuario), [334]);
+    $orden(base64_encode($cfg('SMTP_PASS')), [235]);
+    $orden("MAIL FROM:<$de>", [250]);
+    foreach ($para as $destino) $orden("RCPT TO:<$destino>", [250, 251]);
+    $orden('DATA', [354]);
+
+    // Cabeceras: todo lo que viene del visitante va codificado (sin riesgo de inyectar cabeceras)
+    $mime = fn(string $t) => '=?UTF-8?B?' . base64_encode($t) . '?=';
+    $cabeceras = [
+        'Date: ' . date('r'),
+        'From: ' . $mime($deNombre) . " <$de>",
+        'To: ' . implode(', ', array_map(fn($d) => "<$d>", $para)),
+        'Reply-To: ' . $mime($nombreRemitente) . " <$responderA>",
+        'Subject: ' . $mime($asunto),
+        'Message-ID: <' . bin2hex(random_bytes(12)) . "@$dominio>",
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: base64',
+    ];
+    fwrite($s, implode("\r\n", $cabeceras) . "\r\n\r\n" . chunk_split(base64_encode($cuerpo), 76, "\r\n") . ".\r\n");
+    $orden(null, [250]);
+    $orden('QUIT', [221]);
+    fclose($s);
+}

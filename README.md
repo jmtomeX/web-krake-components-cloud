@@ -9,7 +9,9 @@ vacaciones, obras y facturación), basada en el diseño de `kraken_components_we
   La elección se recuerda en el navegador (`kraken_idioma`).
 - **Fuentes y colores de la marca:** Anton (títulos) e Inter (texto), servidas desde `fuentes/`
   (sin Google Fonts), y la paleta Kraken (`#00a3a3`, `#007f80`, `#2ee6d6`, `#0d1b26`).
-- **Formulario de contacto** con Web3Forms, hCaptcha, campo trampa y tiempo mínimo antispam.
+- **Formulario de contacto** que se procesa en nuestro propio servidor (`api/contacto.php`): hCaptcha
+  verificado en el servidor, campo trampa, tiempo mínimo, límite de envíos por IP y envío por SMTP.
+  Las claves están en un `.env` fuera de la carpeta pública: nunca llegan al navegador ni a Git.
 - **Aviso de cookies** (normas de la CNIL): aceptar, rechazar y configurar con el mismo peso, elección guardada 6 meses,
   enlace «Configurar cookies» en el pie y política de cookies. Google Analytics 4 solo se carga si se aceptan las analíticas.
 - **SEO:** HTML estático en cada idioma, `canonical`, `hreflang`, Open Graph, datos estructurados
@@ -42,13 +44,61 @@ Mientras editas estilos puedes dejar `npm run dev` abierto (recompila el CSS al 
 | Qué | Dónde |
 |---|---|
 | Dominio real (canonical, hreflang, sitemap, Open Graph) | `src/config.js` → `dominio` |
-| Clave de Web3Forms (gratis en <https://web3forms.com>) | `js/formulario.js` → `WEB3FORMS_KEY` |
-| Activar hCaptcha en el panel de Web3Forms | <https://app.web3forms.com> |
-| ID de Google Analytics 4 (`G-XXXXXXXXXX`, opcional) | `js/cookies.js` → `GA_ID` |
-| Datos de la empresa y del alojamiento (lo marcado entre `[corchetes]`) | `src/legal/es/*.html` y `src/legal/fr/*.html` |
+| Clave de sitio de hCaptcha (pública; cuenta gratis en <https://dashboard.hcaptcha.com>) | `src/config.js` → `hcaptchaSitekey` |
+| Claves secretas: hCaptcha y correo SMTP | `.env` **en el VPS** (plantilla: `.env.example`) |
+| ID de Google Analytics 4 (`G-XXXXXXXXXX`, opcional; es público) | `js/cookies.js` → `GA_ID` |
+| Datos de la empresa, del alojamiento y del correo (lo marcado entre `[corchetes]`) | `src/legal/es/*.html` y `src/legal/fr/*.html` |
 
-Después, sube **el contenido de `dist/`** a la raíz del servidor y envía el sitemap
+Después, sigue «Publicar en Hostinger VPS» y envía el sitemap
 (`https://kraken-components.cloud/sitemap.xml`) en Google Search Console.
+
+## Publicar en Hostinger VPS
+
+El formulario necesita **PHP 8.1 o superior** (con `openssl`; `curl` es opcional). La parte pública es el
+contenido de `dist/`; el `.env` va **un nivel por encima**, fuera de la carpeta pública:
+
+```
+/var/www/kraken/
+├── .env              ← claves (copia de .env.example rellenada). chmod 640
+└── public_html/      ← contenido de dist/ (index.html, fr/, api/contacto.php, css/, js/…)
+```
+
+1. En tu ordenador: `npm run build`.
+2. Sube el **contenido** de `dist/` a `/var/www/kraken/public_html/` (por SFTP o `rsync -av --delete dist/ usuario@vps:/var/www/kraken/public_html/`).
+3. En el VPS, crea `/var/www/kraken/.env` a partir de `.env.example` y protégelo:
+   `chown tu_usuario:www-data .env && chmod 640 .env`.
+4. Crea el buzón (p. ej. `web@kraken-components.cloud`) en el panel de correo de Hostinger y pon sus datos en el `.env`
+   (`smtp.hostinger.com`, puerto 465, `ssl`).
+5. Si el `.env` va en otra ruta, indícala con la variable de entorno `KRAKEN_ENV` en la configuración de PHP-FPM.
+
+**Nginx** (lo habitual en un VPS). Ejemplo de bloque `server`:
+
+```nginx
+server {
+    server_name kraken-components.cloud www.kraken-components.cloud;
+    root /var/www/kraken/public_html;
+    index index.html;
+
+    # Nunca servir archivos ocultos (.env, .git, .htaccess…)
+    location ~ /\. { deny all; return 404; }
+
+    # Solo se ejecuta el PHP del formulario
+    location = /api/contacto.php {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;   # ajusta a tu versión de PHP
+    }
+    location ~ \.php$ { return 404; }
+
+    location / { try_files $uri $uri/ =404; }
+}
+```
+
+Con **Apache/LiteSpeed** ya protege `dist/.htaccess` (bloquea los archivos ocultos y añade cabeceras de seguridad).
+
+Comprobación rápida, desde tu ordenador: `https://kraken-components.cloud/.env` debe dar **403 o 404**, nunca el contenido.
+
+> El despliegue automático a GitHub Pages (`.github/workflows/deploy.yml`) sigue funcionando para ver la web,
+> pero allí no hay PHP: el formulario solo envía en el VPS.
 
 ## Ver la web en local
 
@@ -78,6 +128,8 @@ js/
   antispam.js         hCaptcha + tiempo mínimo
 fuentes/              Anton, Inter y los iconos Material Symbols (solo los usados) + licencias
 img/                  Logotipo e iconos (favicon, apple-touch, manifiesto, imagen para redes sociales)
+servidor/             Parte de servidor (se copia a dist/): api/contacto.php y .htaccess
+.env.example          Plantilla de las claves del servidor (el .env real solo en el VPS)
 herramientas/         generar-iconos.js: crea img/ a partir del logo original
 dist/                 Web generada, lista para subir (no editar a mano)
 ```

@@ -1,2 +1,7 @@
 node_modules/
 dist/
+
+# Claves del servidor: nunca a Git
+.env
+.env.*
+!.env.example

@@ -257,6 +257,7 @@ for (const [id, pagina] of Object.entries(config.paginas)) {
       titulo: textos[lang][`${id}.title`] ?? textos[lang]["meta.title"],
       contenido,
       textosJs: textosJs(lang),
+      hcaptchaSitekey: escaparAttr(config.hcaptchaSitekey || ""),
     };
     const origen = `${pagina.plantilla}${pagina.contenido ? " + legal/" + lang + "/" + pagina.contenido : ""}`;
     const html = rellenar(plantilla, lang, variables, origen);
@@ -269,6 +270,8 @@ for (const [id, pagina] of Object.entries(config.paginas)) {
 
 // Recursos estáticos
 for (const dir of ["css", "js", "fuentes", "img"]) fs.cpSync(path.join(RAIZ, dir), path.join(DIST, dir), { recursive: true });
+// Parte de servidor (formulario en PHP y .htaccess): sin claves, que van en el .env del VPS
+fs.cpSync(path.join(RAIZ, "servidor"), DIST, { recursive: true });
 // Los navegadores piden /favicon.ico en la raíz aunque no se enlace
 fs.copyFileSync(path.join(RAIZ, "img", "favicon.ico"), path.join(DIST, "favicon.ico"));
 
@@ -305,4 +308,5 @@ fs.writeFileSync(path.join(DIST, "sitemap.xml"),
 fs.writeFileSync(path.join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${config.dominio}/sitemap.xml\n`);
 
 console.log(`✓ ${generadas} páginas generadas en dist/ (${IDIOMAS.join(", ")})`);
+if (config.hcaptchaSitekey === "10000000-ffff-ffff-ffff-000000000001") console.warn("! hCaptcha usa la clave de pruebas: pon la tuya en src/config.js (hcaptchaSitekey) antes de publicar.");
 if (config.dominio.includes("tudominio")) console.warn("! Recuerda cambiar «dominio» en src/config.js por el dominio real antes de publicar.");

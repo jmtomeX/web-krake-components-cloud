@@ -1,17 +1,15 @@
 /* =========================================================
    ANTISPAM del formulario de contacto
    Tres capas:
-   1) hCaptcha: lo verifica Web3Forms en su servidor (gratis).
-      Hay que activarlo en el panel de Web3Forms (app.web3forms.com).
+   1) hCaptcha: lo verifica nuestro servidor (api/contacto.php) con la
+      clave secreta del .env. La clave de sitio (pública) llega en el
+      atributo data-sitekey del contenedor (src/config.js).
    2) Honeypot "botcheck": campo oculto que solo rellenan los bots
-      (Web3Forms descarta esos envíos).
+      (el servidor descarta esos envíos).
    3) Tiempo mínimo: un envío hecho a los pocos segundos de cargar
       la página suele ser un bot.
    ========================================================= */
 (function () {
-  // Clave pública de hCaptcha para el plan gratuito de Web3Forms (de su documentación).
-  // Con un plan de pago de Web3Forms puedes usar tu propia clave.
-  const HCAPTCHA_SITEKEY = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
   const TIEMPO_MINIMO_MS = 4000;
 
   const inicio = Date.now();
@@ -29,7 +27,7 @@
     const hueco = document.createElement("div");
     contenedor.appendChild(hueco);
     widgetId = hcaptcha.render(hueco, {
-      sitekey: HCAPTCHA_SITEKEY,
+      sitekey: contenedor.dataset.sitekey,
       hl: config.idioma,
       theme: config.tema,
     });

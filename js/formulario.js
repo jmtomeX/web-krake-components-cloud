@@ -1,12 +1,10 @@
 /* =========================================================
-   FORMULARIO DE CONTACTO (envío con Web3Forms)
-
-   CONFIGURACIÓN: pega aquí tu clave de Web3Forms (gratis en
-   https://web3forms.com). Los mensajes llegarán al email con el
-   que la crees. Activa también hCaptcha en su panel
-   (app.web3forms.com) para que se verifique el captcha.
+   FORMULARIO DE CONTACTO
+   Envía los datos a nuestro servidor (api/contacto.php, ruta en
+   el atributo data-endpoint del formulario). Allí se comprueba
+   el captcha y se manda el correo por SMTP. Aquí no hay ninguna
+   clave: las secretas están en el .env del servidor.
    ========================================================= */
-const WEB3FORMS_KEY = "TU_ACCESS_KEY";
 
 (function () {
   "use strict";
@@ -44,10 +42,6 @@ const WEB3FORMS_KEY = "TU_ACCESS_KEY";
       form.reportValidity();
       return;
     }
-    if (!WEB3FORMS_KEY || WEB3FORMS_KEY === "TU_ACCESS_KEY") {
-      estado(t("msg.key"), "error");
-      return;
-    }
 
     // Antispam: tiempo mínimo desde que se cargó la página y captcha resuelto
     if (!Antispam.tiempoValido()) { estado(t("msg.tooFast"), "error"); return; }
@@ -55,14 +49,9 @@ const WEB3FORMS_KEY = "TU_ACCESS_KEY";
     const tokenCaptcha = Antispam.token();
     if (!tokenCaptcha) { estado(t("msg.captcha"), "error"); return; }
 
+    // El servidor arma el asunto, guarda la hora de aceptación de la privacidad y envía el correo
     const datos = Object.fromEntries(new FormData(form));
-    datos.access_key = WEB3FORMS_KEY;
     datos["h-captcha-response"] = tokenCaptcha;
-    // Prueba del consentimiento: fecha y hora en que se aceptó la política
-    datos.privacidad = `${t("form.consentOk")} — ${new Date().toISOString()}`;
-    // El asunto lleva tipo e idioma para clasificar los correos fácilmente
-    datos.subject = `[${datos.tipo} · ${idioma.toUpperCase()}] ${datos.name}${datos.empresa ? " (" + datos.empresa + ")" : ""}`;
-    datos.from_name = "Web Kraken Components";
     if (!datos.trabajadores) delete datos.trabajadores;
 
     boton.disabled = true;
@@ -70,19 +59,21 @@ const WEB3FORMS_KEY = "TU_ACCESS_KEY";
     estado("");
 
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
+      const res = await fetch(form.dataset.endpoint || "api/contacto.php", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(datos),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (res.ok && json.success) {
         estado(t("msg.ok"), "ok");
         // Estadística: contacto enviado (solo llega a Analytics si se aceptaron las cookies)
         window.Consentimiento?.evento("generate_lead", { tipo_mensaje: datos.tipo, idioma });
         form.reset();
       } else {
-        estado(t("msg.error"), "error");
+        // Mensaje según lo que responda el servidor (captcha, demasiados envíos, datos no válidos…)
+        const porCodigo = { captcha: "msg.captcha", rate: "msg.rate", invalid: "msg.invalid" };
+        estado(t(porCodigo[json.code] || "msg.error"), "error");
       }
     } catch {
       estado(t("msg.net"), "error");
