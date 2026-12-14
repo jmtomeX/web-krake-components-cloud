@@ -82,18 +82,24 @@ herramientas/         generar-iconos.js: crea img/ a partir del logo original
 dist/                 Web generada, lista para subir (no editar a mano)
 ```
 
-## Cambiar el logo
+## Cambiar el logo o los iconos
 
-El logo original (`D:KRAKEN-ComponentsMaterialeslogo-kraken-cloud.png`) pesa varios MB y no se sube tal cual.
-Para regenerar todos los tamaños (cabecera, portada, favicon, iconos de móvil e imagen para redes sociales):
+Los originales están en `D:\KRAKEN-Components\Materiales` y pesan varios MB, así que no se suben tal cual:
+la herramienta saca los tamaños que usa la web. Hay dos imágenes distintas:
+
+| Opción | Imagen | Genera |
+|---|---|---|
+| `--logo` | El logo con el código QR (`logo-kraken-QR-final.png`) | Cabecera (`logo-64.png`), portada (`logo-192.png`) e imagen para redes sociales (`og-imagen.png`) |
+| `--iconos` | El kraken solo (`logo-kraken-icon-final.png`) | Pestaña del navegador (`favicon.ico` y PNG), accesos directos de iPhone, Android, Chrome y Edge, y `kraken.ico` (16–256 px) para accesos directos de Windows |
 
 ```
-node herramientas/generar-iconos.js "D:KRAKEN-ComponentsMaterialeslogo-kraken-cloud.png"
+node herramientas/generar-iconos.js --iconos "D:\KRAKEN-Components\Materiales\logo-kraken-icon-final.png"
+node herramientas/generar-iconos.js --logo   "D:\KRAKEN-Components\Materiales\logo-kraken-QR-final.png"
 npm run build
 ```
 
-Usa Google Chrome sin interfaz para redimensionar (no hace falta instalar nada). El recorte de los iconos
-pequeños se ajusta en `RECORTE`, dentro del script.
+Se pueden pasar las dos opciones a la vez. Usa Google Chrome sin interfaz para redimensionar (no hace falta
+instalar nada). El recorte de cada imagen se ajusta en `GRUPOS`, dentro del script.
 
 ## Cómo se edita
 

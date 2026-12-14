@@ -8,9 +8,11 @@
   {{seo}}
 
   <!-- Iconos y manifiesto -->
-  <link rel="icon" href="{{raiz}}favicon.ico" sizes="any">
+  <link rel="icon" href="{{raiz}}favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="{{raiz}}img/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="{{raiz}}img/favicon-16x16.png">
+  <!-- Icono grande: lo usan Chrome y Edge al crear un acceso directo en el escritorio -->
+  <link rel="icon" type="image/png" sizes="256x256" href="{{raiz}}img/favicon-256x256.png">
   <link rel="apple-touch-icon" href="{{raiz}}img/apple-touch-icon.png">
   <link rel="manifest" href="{{raiz}}site.webmanifest">
 
@@ -61,7 +63,7 @@
     <!-- ===== Portada ===== -->
     <section id="inicio" class="bg-light-surface-container-lowest border-b border-light-outline-variant py-section-lg">
       <div class="max-w-4xl mx-auto px-page-margin text-center flex flex-col items-center gap-gutter-lg">
-        <img src="{{raiz}}img/icon-192.png" width="96" height="96" alt="{{attr:hero.logoAlt}}" class="w-24 h-24" fetchpriority="high">
+        <img src="{{raiz}}img/logo-192.png" width="96" height="96" alt="{{attr:hero.logoAlt}}" class="w-24 h-24" fetchpriority="high">
 
         <div class="flex flex-col items-center gap-gutter-md">
           <p class="font-label text-label-md uppercase tracking-widest text-light-primary">{{hero.eyebrow}}</p>
