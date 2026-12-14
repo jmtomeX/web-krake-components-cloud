@@ -49,10 +49,26 @@ function textosCorreo(string $idioma): array
             'empresa' => 'Entreprise',
             'fecha' => 'Date',
             'formatoFecha' => 'd/m/Y',
-            'mientras' => 'En attendant, essayez la démo',
-            'mientrasTexto' => 'Pointage par QR code, borne PIN ou mobile avec GPS, planning, congés et facture électronique : découvrez-les dans la démo interactive, sans inscription.',
-            'pastillas' => ['QR code et code-barres', 'Mobile avec GPS', 'Planning et congés', 'Facture électronique'],
-            'boton' => 'Essayer la démo interactive',
+            'pasosTitulo' => 'Prochaines étapes',
+            // Étapes selon le type de demande (clé = valeur du formulaire, en espagnol)
+            'pasos' => [
+                'Solicitar demo' => [
+                    'Nous étudions votre demande et préparons votre démo.',
+                    'Nous vous envoyons l’accès à la démo par e-mail, depuis notre application, dès qu’elle est confirmée.',
+                ],
+                'Pedir presupuesto' => [
+                    'Nous étudions votre demande.',
+                    'Nous vous contactons pour préciser vos besoins, si nécessaire, et vous envoyons votre devis.',
+                ],
+                'Soporte técnico' => [
+                    'Notre équipe technique étudie votre demande.',
+                    'Nous vous répondons par e-mail avec la solution ou les informations dont nous avons besoin.',
+                ],
+                'Otra consulta' => [
+                    'Nous étudions votre message.',
+                    'Nous vous répondons par e-mail dans les plus brefs délais.',
+                ],
+            ],
             'responder' => 'Vous souhaitez ajouter quelque chose ? Répondez simplement à cet e-mail.',
             'pie' => 'Vous recevez cet e-mail parce que vous avez envoyé le formulaire de contact de kraken-components.cloud. Si ce n’est pas vous, ignorez-le : aucune autre communication ne vous sera envoyée.',
             'privacidad' => 'Politique de confidentialité',
@@ -72,10 +88,26 @@ function textosCorreo(string $idioma): array
         'empresa' => 'Empresa',
         'fecha' => 'Fecha',
         'formatoFecha' => 'd/m/Y',
-        'mientras' => 'Mientras tanto, prueba la demo',
-        'mientrasTexto' => 'Fichaje con QR, terminal PIN o móvil con GPS, turnos, vacaciones y facturación TicketBAI y Verifactu: pruébalo todo en la demo interactiva, sin registrarte.',
-        'pastillas' => ['QR y código de barras', 'Móvil con GPS', 'Turnos y vacaciones', 'TicketBAI y Verifactu'],
-        'boton' => 'Probar la demo interactiva',
+        'pasosTitulo' => 'Próximos pasos',
+        // Pasos según el tipo de consulta (clave = valor del formulario)
+        'pasos' => [
+            'Solicitar demo' => [
+                'Revisamos tu solicitud y preparamos tu demo.',
+                'Te enviamos el acceso a la demo por correo, desde nuestra aplicación, en cuanto esté confirmada.',
+            ],
+            'Pedir presupuesto' => [
+                'Revisamos tu solicitud.',
+                'Te contactamos para concretar lo que necesitas, si hace falta, y te enviamos el presupuesto.',
+            ],
+            'Soporte técnico' => [
+                'Nuestro equipo técnico revisa tu consulta.',
+                'Te respondemos por correo con la solución o con lo que necesitemos saber.',
+            ],
+            'Otra consulta' => [
+                'Revisamos tu mensaje.',
+                'Te respondemos por correo lo antes posible.',
+            ],
+        ],
         'responder' => '¿Quieres añadir algo? Basta con responder a este correo.',
         'pie' => 'Recibes este correo porque has enviado el formulario de contacto de kraken-components.cloud. Si no has sido tú, ignóralo: no te enviaremos nada más.',
         'privacidad' => 'Política de privacidad',
@@ -167,15 +199,18 @@ function correoConfirmacion(string $idioma, string $sitio, string $nombre, strin
     $t = textosCorreo($idioma);
     $tipoTraducido = $t['tipos'][$tipo] ?? $tipo;
     $nombreCorto = h(mb_substr($nombre, 0, 40));
-    $demo = $sitio . $t['urlInicio'] . '#fichaje';
+    $pasos = $t['pasos'][$tipo] ?? $t['pasos']['Otra consulta'];
 
     $filas = [[$t['tipo'], h($tipoTraducido)]];
     if ($empresa !== '') $filas[] = [$t['empresa'], h($empresa)];
     $filas[] = [$t['fecha'], h(date($t['formatoFecha']))];
 
-    $pastillas = '';
-    foreach ($t['pastillas'] as $p) {
-        $pastillas .= '<span style="display:inline-block;margin:0 6px 8px 0;padding:6px 12px;border-radius:999px;background:#e3f6f6;border:1px solid #b5e6e6;font-family:' . K_LETRA . ';font-size:12px;font-weight:600;color:' . K_TEAL_OSCURO . ';">' . h($p) . '</span>';
+    // Pasos numerados: círculo turquesa con el número y el texto al lado
+    $pasosHtml = '';
+    foreach ($pasos as $i => $paso) {
+        $pasosHtml .= '<tr><td style="width:44px;padding:0 0 16px;vertical-align:top;">'
+            . '<div style="width:32px;height:32px;line-height:32px;border-radius:50%;background:' . K_TEAL . ';text-align:center;font-family:' . K_TITULAR . ';font-size:16px;color:#ffffff;">' . ($i + 1) . '</div></td>'
+            . '<td style="padding:5px 0 16px;vertical-align:top;font-family:' . K_LETRA . ';font-size:15px;line-height:1.6;color:' . K_TEXTO . ';">' . h($paso) . '</td></tr>';
     }
 
     $secciones = [
@@ -184,13 +219,11 @@ function correoConfirmacion(string $idioma, string $sitio, string $nombre, strin
         . '<h2 style="margin:0 0 10px;font-family:' . K_TITULAR . ';font-weight:400;font-size:26px;color:#ffffff;text-transform:uppercase;">' . h($t['resumen']) . '</h2>'
         . filasDatos($filas, '#d3f3f1', '#ffffff', 'rgba(255,255,255,.25)')
         . '</td></tr>',
-        // Franja blanca: invitación a la demo
+        // Franja blanca: próximos pasos según el tipo de consulta
         '<tr><td class="pad" style="padding:36px 40px 40px;">'
-        . '<h2 style="margin:0 0 12px;font-family:' . K_TITULAR . ';font-weight:400;font-size:26px;line-height:1.15;color:' . K_NOCHE . ';text-transform:uppercase;">' . h($t['mientras']) . '</h2>'
-        . '<p style="margin:0 0 18px;font-family:' . K_LETRA . ';font-size:15px;line-height:1.6;color:' . K_TEXTO . ';">' . h($t['mientrasTexto']) . '</p>'
-        . '<div style="margin:0 0 22px;">' . $pastillas . '</div>'
-        . botonCorreo($demo, $t['boton'])
-        . '<p style="margin:26px 0 0;font-family:' . K_LETRA . ';font-size:14px;line-height:1.6;color:' . K_SUAVE . ';">' . h($t['responder']) . '</p>'
+        . '<h2 style="margin:0 0 20px;font-family:' . K_TITULAR . ';font-weight:400;font-size:26px;line-height:1.15;color:' . K_NOCHE . ';text-transform:uppercase;">' . h($t['pasosTitulo']) . '</h2>'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' . $pasosHtml . '</table>'
+        . '<p style="margin:10px 0 0;padding-top:20px;border-top:1px solid #e1e8eb;font-family:' . K_LETRA . ';font-size:14px;line-height:1.6;color:' . K_SUAVE . ';">' . h($t['responder']) . '</p>'
         . '</td></tr>',
     ];
 
@@ -217,7 +250,8 @@ function correoConfirmacion(string $idioma, string $sitio, string $nombre, strin
         $empresa !== '' ? '- ' . $t['empresa'] . ': ' . $empresa : null,
         '- ' . $t['fecha'] . ': ' . date($t['formatoFecha']),
         '',
-        $t['mientras'] . ': ' . $demo,
+        $t['pasosTitulo'] . ':',
+        ...array_map(fn($p, $i) => ($i + 1) . '. ' . $p, $pasos, array_keys($pasos)),
         '',
         $t['responder'],
         '',
