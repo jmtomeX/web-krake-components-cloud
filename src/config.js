@@ -17,6 +17,9 @@ module.exports = {
   // Para probar en local se puede usar la de pruebas oficial: 10000000-ffff-ffff-ffff-000000000001
   hcaptchaSitekey: "d69e7bca-cc88-4348-a5ac-18a46fa49c7c",
 
+  // Página de contratación de la aplicación (portal de suscripciones con Stripe). Botón «Contratar» de la cabecera y la portada.
+  urlContratar: "https://app.kraken-components.cloud/contratar",
+
   idiomas: {
     es: { nombre: "Español", locale: "es_ES" },
     fr: { nombre: "Français", locale: "fr_FR" },

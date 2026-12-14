@@ -35,10 +35,11 @@
           <img src="{{raiz}}img/logo-64.png" width="32" height="32" alt="" class="w-8 h-8 shrink-0 max-[359px]:hidden">
           <span class="font-display text-[18px] sm:text-[22px] leading-none tracking-wide text-light-on-surface whitespace-nowrap">Kraken <span class="text-light-primary">Components</span></span>
         </a>
-        <span class="hidden sm:inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">v4.3</span>
+        <!-- Con el menú completo (desde 1024 px) la versión no cabe -->
+        <span class="hidden sm:inline-flex lg:hidden items-center px-gutter-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">v4.3</span>
       </div>
 
-      <nav aria-label="{{attr:nav.aria}}" class="hidden lg:flex items-center gap-gutter-lg">
+      <nav aria-label="{{attr:nav.aria}}" class="hidden lg:flex items-center gap-gutter-md">
         <a href="#fichaje" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">{{nav.fichaje}}</a>
         <a href="#planificacion" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">{{nav.planificacion}}</a>
         <a href="#programa" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">{{nav.programa}}</a>
@@ -50,6 +51,10 @@
       <div class="flex items-center gap-1.5 sm:gap-gutter-sm">
       {{selectorIdioma}}
       <!-- En móvil solo se ve el icono; el texto sigue disponible para lectores de pantalla -->
+      <!-- Contratar: en la app (portal de suscripciones). Solo donde cabe (768–1023 px y desde 1280 px); siempre está en la portada -->
+      <a href="{{urlContratar}}" data-cta="contratar" class="hidden md:inline-flex lg:hidden xl:inline-flex shrink-0 items-center justify-center px-gutter-md py-2 rounded-full border border-light-primary text-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change ease-state-change">
+        <span class="font-label text-label-lg whitespace-nowrap">{{nav.contratar}}</span>
+      </a>
       <a href="#contacto" data-tipo="demo" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm p-2.5 sm:px-gutter-md sm:py-2 rounded-full bg-light-primary text-light-on-primary hover:bg-light-inverse-surface transition-colors duration-state-change ease-state-change">
         <span class="material-symbols-outlined" aria-hidden="true">mail</span>
         <span class="sr-only sm:not-sr-only font-label text-label-lg whitespace-nowrap">{{nav.cta}}</span>
@@ -78,6 +83,9 @@
           </a>
           <a href="#contacto" data-tipo="demo" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline hover:border-light-primary hover:text-light-primary transition-colors duration-state-change ease-state-change">
             <span class="font-label text-label-lg">{{hero.ctaContacto}}</span>
+          </a>
+          <a href="{{urlContratar}}" data-cta="contratar" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-inverse-surface text-light-inverse-on-surface hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-lg">{{hero.ctaContratar}}</span>
           </a>
         </div>
 

@@ -29,6 +29,7 @@ module.exports = {
   "nav.excel": "Import Excel",
   "nav.contacto": "Contact",
   "nav.cta": "Demander une démo",
+  "nav.contratar": "S’abonner",
 
   // ----- Accueil -----
   "hero.logoAlt": "Logo de Kraken Components",
@@ -37,6 +38,7 @@ module.exports = {
   "hero.lead": "Pointez par QR code, code-barres, code PIN ou mobile géolocalisé. Planifiez les équipes, gérez les congés, affectez les heures aux chantiers et émettez des factures Factur-X, TicketBAI ou Verifactu sans changer d’outil.",
   "hero.ctaDemo": "Essayer la démo interactive",
   "hero.ctaContacto": "Nous contacter",
+  "hero.ctaContratar": "S’abonner maintenant",
   "hero.pillsAria": "Fonctionnalités principales",
   "hero.p1": "QR code et code-barres",
   "hero.p2": "Borne avec code PIN",

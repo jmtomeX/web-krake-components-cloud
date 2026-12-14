@@ -23,7 +23,7 @@
      {{clave}}       texto del idioma (puede llevar HTML)
      {{attr:clave}}  texto escapado para usarlo dentro de un atributo
      {{url:pagina}}  enlace a otra página del mismo idioma (index, privacidad, aviso)
-     {{lang}} {{raiz}} {{seo}} {{selectorIdioma}} {{avisoIdioma}} {{titulo}} {{contenido}} {{textosJs}} {{jsonld}}
+     {{lang}} {{raiz}} {{seo}} {{selectorIdioma}} {{avisoIdioma}} {{titulo}} {{contenido}} {{textosJs}} {{jsonld}} {{urlContratar}}
    Si falta un texto en algún idioma, el generador se detiene y lo indica.
    ========================================================= */
 const fs = require("fs");
@@ -258,6 +258,7 @@ for (const [id, pagina] of Object.entries(config.paginas)) {
       contenido,
       textosJs: textosJs(lang),
       hcaptchaSitekey: escaparAttr(config.hcaptchaSitekey || ""),
+      urlContratar: escaparAttr(config.urlContratar || ""),
     };
     const origen = `${pagina.plantilla}${pagina.contenido ? " + legal/" + lang + "/" + pagina.contenido : ""}`;
     const html = rellenar(plantilla, lang, variables, origen);
