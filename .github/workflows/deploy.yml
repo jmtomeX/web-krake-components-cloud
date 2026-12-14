@@ -82,11 +82,11 @@ jobs:
           comprobar "$WEB/" 200
           comprobar "$WEB/fr/" 200
           comprobar "$WEB/.env" 404
-          # El formulario responde 422 a un envío vacío: PHP funciona
+          # PHP funciona si el formulario responde 422 a un envío vacío, o 503 si está desactivado (FORMULARIO_ACTIVO=false)
           codigo=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 -X POST "$WEB/api/contacto.php" \
             -H "Origin: $WEB" -H "Content-Type: application/json" -d '{}')
-          echo "formulario → $codigo (esperado 422)"
-          [ "$codigo" = "422" ]
+          echo "formulario → $codigo (esperado 422, o 503 si está desactivado)"
+          [ "$codigo" = "422" ] || [ "$codigo" = "503" ]
 
       - name: Borrar la clave
         if: always()

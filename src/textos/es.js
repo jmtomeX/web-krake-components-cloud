@@ -350,6 +350,7 @@ module.exports = {
   "form.consent": "He leído y acepto la <a href=\"{{url:privacidad}}\" target=\"_blank\" rel=\"noopener\">política de privacidad</a>.",
   "form.consentOk": "Aceptada",
   "form.send": "Enviar mensaje",
+  "form.closed": "El formulario de contacto no está disponible por el momento.",
   "form.legal": "<p><b>Responsable:</b> Kraken Components (Francia). <b>Finalidad:</b> responder a tu consulta y enviarte la información o el presupuesto que pidas. <b>Base legal:</b> tu consentimiento y las medidas precontractuales que solicites. <b>Destinatarios:</b> no se ceden datos a terceros, salvo a los proveedores que hacen funcionar el formulario (alojamiento y correo de la web, y hCaptcha). <b>Derechos:</b> acceso, rectificación, supresión, oposición, limitación, portabilidad y reclamación ante la CNIL, como se explica en la <a href=\"{{url:privacidad}}\" target=\"_blank\" rel=\"noopener\">política de privacidad</a>.</p>",
   "msg.sending": "Enviando…",
   // Aviso de spam: quitarlo cuando los correos salgan desde una dirección del dominio (SPF/DKIM)

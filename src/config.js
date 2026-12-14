@@ -20,6 +20,10 @@ module.exports = {
   // Página de contratación de la aplicación (portal de suscripciones con Stripe). Botón «Contratar» de la cabecera y la portada.
   urlContratar: "https://app.kraken-components.cloud/contratar",
 
+  // Formulario de contacto. false = desactivado: campos y botón deshabilitados, aviso «no disponible» y sin hCaptcha.
+  // El servidor también rechaza los envíos mientras el .env del VPS tenga FORMULARIO_ACTIVO=false.
+  formularioContacto: false,
+
   idiomas: {
     es: { nombre: "Español", locale: "es_ES" },
     fr: { nombre: "Français", locale: "fr_FR" },

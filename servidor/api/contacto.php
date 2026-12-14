@@ -47,6 +47,10 @@ $rutaEnv = getenv('KRAKEN_ENV') ?: dirname(__DIR__, 2) . '/.env';
 $env = leerEnv($rutaEnv);
 $cfg = fn(string $k, string $def = ''): string => (string) ($env[$k] ?? getenv($k) ?: $def);
 
+// Formulario desactivado (FORMULARIO_ACTIVO=false en el .env): no se acepta ni se guarda ningún envío.
+// En la web se desactiva aparte, en src/config.js → formularioContacto.
+if (strtolower($cfg('FORMULARIO_ACTIVO', 'true')) === 'false') responder(503, false, 'closed');
+
 foreach (['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'MAIL_TO', 'HCAPTCHA_SECRET'] as $obligatoria) {
     if ($cfg($obligatoria) === '') {
         error_log("contacto.php: falta $obligatoria en $rutaEnv");

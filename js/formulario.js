@@ -15,6 +15,8 @@
 
   const form = document.getElementById("contactForm");
   if (!form) return;
+  // Formulario desactivado (src/config.js → formularioContacto): ni envío ni captcha
+  if (form.dataset.cerrado === "true") return;
   const boton = document.getElementById("contactBtn");
   const estadoEl = document.getElementById("contactStatus");
   const radiosTipo = [...form.querySelectorAll('input[name="tipo"]')];

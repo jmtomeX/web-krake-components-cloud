@@ -24,6 +24,7 @@
      {{attr:clave}}  texto escapado para usarlo dentro de un atributo
      {{url:pagina}}  enlace a otra página del mismo idioma (index, privacidad, aviso)
      {{lang}} {{raiz}} {{seo}} {{selectorIdioma}} {{avisoIdioma}} {{titulo}} {{contenido}} {{textosJs}} {{jsonld}} {{urlContratar}}
+     {{formCerrado}} {{formDisabled}} {{formClaseCerrado}} {{formAviso}} {{formCaptchaOculto}}  (formulario de contacto: config.formularioContacto)
    Si falta un texto en algún idioma, el generador se detiene y lo indica.
    ========================================================= */
 const fs = require("fs");
@@ -237,6 +238,22 @@ if (!fs.existsSync(path.join(RAIZ, "css", "estilos.css"))) {
 
 // ----- Generación -----
 // Se vacía el contenido de dist/ (no la carpeta: en Windows puede estar abierta y bloqueada)
+// Formulario de contacto activo o desactivado (config.formularioContacto)
+function variablesFormulario(lang) {
+  if (config.formularioContacto !== false) {
+    return { formCerrado: "false", formDisabled: "", formClaseCerrado: "", formAviso: "", formCaptchaOculto: "" };
+  }
+  const aviso = textos[lang]["form.closed"];
+  if (!aviso) throw new Error(`Falta el texto «form.closed» en ${lang}`);
+  return {
+    formCerrado: "true",
+    formDisabled: "disabled",
+    formClaseCerrado: " opacity-50 select-none",
+    formCaptchaOculto: ' style="display:none"', // sin captcha: que no quede su hueco
+    formAviso: `<p class="flex items-start gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface" role="note"><span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">lock</span><span>${aviso}</span></p>`,
+  };
+}
+
 fs.mkdirSync(DIST, { recursive: true });
 for (const entrada of fs.readdirSync(DIST)) fs.rmSync(path.join(DIST, entrada), { recursive: true, force: true });
 let generadas = 0;
@@ -259,6 +276,7 @@ for (const [id, pagina] of Object.entries(config.paginas)) {
       textosJs: textosJs(lang),
       hcaptchaSitekey: escaparAttr(config.hcaptchaSitekey || ""),
       urlContratar: escaparAttr(config.urlContratar || ""),
+      ...variablesFormulario(lang),
     };
     const origen = `${pagina.plantilla}${pagina.contenido ? " + legal/" + lang + "/" + pagina.contenido : ""}`;
     const html = rellenar(plantilla, lang, variables, origen);
