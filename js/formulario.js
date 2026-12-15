@@ -17,6 +17,8 @@
   if (!form) return;
   // Formulario desactivado (src/config.js → formularioContacto): ni envío ni captcha
   if (form.dataset.cerrado === "true") return;
+  // hCaptcha desactivado en el back-office: ni se carga ni se pide (quedan el campo trampa y el tiempo mínimo)
+  const conCaptcha = form.dataset.captcha !== "false";
   const boton = document.getElementById("contactBtn");
   const estadoEl = document.getElementById("contactStatus");
   const radiosTipo = [...form.querySelectorAll('input[name="tipo"]')];
@@ -47,13 +49,16 @@
 
     // Antispam: tiempo mínimo desde que se cargó la página y captcha resuelto
     if (!Antispam.tiempoValido()) { estado(t("msg.tooFast"), "error"); return; }
-    if (!Antispam.disponible()) { estado(t("msg.captchaLoad"), "error"); return; }
-    const tokenCaptcha = Antispam.token();
-    if (!tokenCaptcha) { estado(t("msg.captcha"), "error"); return; }
+    let tokenCaptcha = "";
+    if (conCaptcha) {
+      if (!Antispam.disponible()) { estado(t("msg.captchaLoad"), "error"); return; }
+      tokenCaptcha = Antispam.token();
+      if (!tokenCaptcha) { estado(t("msg.captcha"), "error"); return; }
+    }
 
     // El servidor arma el asunto, guarda la hora de aceptación de la privacidad y envía el correo
     const datos = Object.fromEntries(new FormData(form));
-    datos["h-captcha-response"] = tokenCaptcha;
+    if (conCaptcha) datos["h-captcha-response"] = tokenCaptcha;
     if (!datos.trabajadores) delete datos.trabajadores;
 
     boton.disabled = true;
@@ -80,7 +85,7 @@
     } catch {
       estado(t("msg.net"), "error");
     } finally {
-      Antispam.reiniciar(); // cada token del captcha solo sirve una vez
+      if (conCaptcha) Antispam.reiniciar(); // cada token del captcha solo sirve una vez
       boton.disabled = false;
       boton.textContent = t("form.send");
     }
@@ -93,7 +98,7 @@
   // El captcha se carga al acercarse al formulario (no retrasa la carga de la página)
   let captchaIniciado = false;
   const iniciarCaptcha = () => {
-    if (captchaIniciado) return;
+    if (captchaIniciado || !conCaptcha) return;
     captchaIniciado = true;
     Antispam.iniciar("captcha", { idioma, tema: "light" });
   };

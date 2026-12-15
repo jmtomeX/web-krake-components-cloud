@@ -47,11 +47,19 @@ $rutaEnv = getenv('KRAKEN_ENV') ?: dirname(__DIR__, 2) . '/.env';
 $env = leerEnv($rutaEnv);
 $cfg = fn(string $k, string $def = ''): string => (string) ($env[$k] ?? getenv($k) ?: $def);
 
-// Formulario desactivado (FORMULARIO_ACTIVO=false en el .env): no se acepta ni se guarda ningún envío.
-// En la web se desactiva aparte, en src/config.js → formularioContacto.
-if (strtolower($cfg('FORMULARIO_ACTIVO', 'true')) === 'false') responder(503, false, 'closed');
+// Interruptores publicados desde el back-office (build.js escribe api/.ajustes.json, que Nginx no sirve).
+// Si el archivo falta o está dañado: formulario activo y CON hCaptcha (lo más seguro).
+$ajustes = json_decode((string) @file_get_contents(__DIR__ . '/.ajustes.json'), true);
+$ajustes = is_array($ajustes) ? $ajustes : [];
+$conCaptcha = ($ajustes['captcha'] ?? true) !== false;
 
-foreach (['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'MAIL_TO', 'HCAPTCHA_SECRET'] as $obligatoria) {
+// Formulario desactivado (en el panel, o FORMULARIO_ACTIVO=false en el .env como interruptor de emergencia):
+// no se acepta ni se guarda ningún envío.
+if (($ajustes['formulario'] ?? true) === false || strtolower($cfg('FORMULARIO_ACTIVO', 'true')) === 'false') {
+    responder(503, false, 'closed');
+}
+
+foreach (array_merge(['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'MAIL_TO'], $conCaptcha ? ['HCAPTCHA_SECRET'] : []) as $obligatoria) {
     if ($cfg($obligatoria) === '') {
         error_log("contacto.php: falta $obligatoria en $rutaEnv");
         responder(500, false, 'config');
@@ -90,7 +98,7 @@ if (!empty($datos['botcheck'])) responder(200, true);
 $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 $dirLimite = sys_get_temp_dir() . '/kraken-contacto';
 if (!is_dir($dirLimite)) @mkdir($dirLimite, 0700, true);
-$archivoIp = $dirLimite . '/' . hash('sha256', $ip . $cfg('HCAPTCHA_SECRET'));
+$archivoIp = $dirLimite . '/' . hash('sha256', $ip . $cfg('HCAPTCHA_SECRET') . $cfg('SMTP_PASS'));
 $ahora = time();
 $envios = array_filter(
     is_file($archivoIp) ? array_map('intval', explode(',', (string) file_get_contents($archivoIp))) : [],
@@ -115,28 +123,30 @@ if ($nombre === '' || $mensaje === '' || $acepta === '' || !filter_var($email, F
     responder(422, false, 'invalid');
 }
 
-// ----- hCaptcha: se verifica aquí con la clave secreta -----
-$token = $campo('h-captcha-response', 5000);
-if ($token === '') responder(422, false, 'captcha');
-$peticion = http_build_query([
-    'secret' => $cfg('HCAPTCHA_SECRET'),
-    'response' => $token,
-    'remoteip' => $ip,
-    'sitekey' => $cfg('HCAPTCHA_SITEKEY'),
-]);
-$respuesta = false;
-if (function_exists('curl_init')) {
-    $ch = curl_init('https://api.hcaptcha.com/siteverify');
-    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $peticion, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
-    $respuesta = curl_exec($ch);
-    curl_close($ch);
-} else {
-    $respuesta = @file_get_contents('https://api.hcaptcha.com/siteverify', false, stream_context_create([
-        'http' => ['method' => 'POST', 'header' => "Content-Type: application/x-www-form-urlencoded\r\n", 'content' => $peticion, 'timeout' => 10],
-    ]));
+// ----- hCaptcha: se verifica aquí con la clave secreta (salvo que esté desactivado en el panel) -----
+if ($conCaptcha) {
+    $token = $campo('h-captcha-response', 5000);
+    if ($token === '') responder(422, false, 'captcha');
+    $peticion = http_build_query([
+        'secret' => $cfg('HCAPTCHA_SECRET'),
+        'response' => $token,
+        'remoteip' => $ip,
+        'sitekey' => $cfg('HCAPTCHA_SITEKEY'),
+    ]);
+    $respuesta = false;
+    if (function_exists('curl_init')) {
+        $ch = curl_init('https://api.hcaptcha.com/siteverify');
+        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $peticion, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+        $respuesta = curl_exec($ch);
+        curl_close($ch);
+    } else {
+        $respuesta = @file_get_contents('https://api.hcaptcha.com/siteverify', false, stream_context_create([
+            'http' => ['method' => 'POST', 'header' => "Content-Type: application/x-www-form-urlencoded\r\n", 'content' => $peticion, 'timeout' => 10],
+        ]));
+    }
+    $verificacion = is_string($respuesta) ? json_decode($respuesta, true) : null;
+    if (empty($verificacion['success'])) responder(422, false, 'captcha');
 }
-$verificacion = is_string($respuesta) ? json_decode($respuesta, true) : null;
-if (empty($verificacion['success'])) responder(422, false, 'captcha');
 
 // ----- Correo -----
 require __DIR__ . '/correos.php';

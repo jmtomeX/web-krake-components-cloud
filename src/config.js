@@ -20,9 +20,14 @@ module.exports = {
   // Página de contratación de la aplicación (portal de suscripciones con Stripe). Botón «Contratar» de la cabecera y la portada.
   urlContratar: "https://app.kraken-components.cloud/contratar",
 
-  // Formulario de contacto. false = desactivado: campos y botón deshabilitados, aviso «no disponible» y sin hCaptcha.
-  // El servidor también rechaza los envíos mientras el .env del VPS tenga FORMULARIO_ACTIVO=false.
+  // Formulario de contacto y hCaptcha: valores de RESPALDO. Mandan los interruptores del back-office
+  // («Contacto y formulario»), que llegan con el contenido publicado.
+  //   formularioContacto: false → campos y botón deshabilitados, aviso «no disponible» y sin hCaptcha.
+  //   captcha: false → el formulario funciona sin hCaptcha (solo campo trampa, límite por IP y origen).
+  // build.js deja los dos en dist/api/.ajustes.json para que el servidor (contacto.php) haga lo mismo.
+  // FORMULARIO_ACTIVO=false en el .env del VPS cierra el formulario aunque aquí o en el panel esté activo.
   formularioContacto: false,
+  captcha: true,
 
   idiomas: {
     es: { nombre: "Español", locale: "es_ES" },

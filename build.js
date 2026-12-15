@@ -24,7 +24,8 @@
      {{attr:clave}}  texto escapado para usarlo dentro de un atributo
      {{url:pagina}}  enlace a otra página del mismo idioma (index, privacidad, aviso)
      {{lang}} {{raiz}} {{seo}} {{selectorIdioma}} {{avisoIdioma}} {{titulo}} {{contenido}} {{textosJs}} {{jsonld}} {{urlContratar}}
-     {{formCerrado}} {{formDisabled}} {{formClaseCerrado}} {{formAviso}} {{formCaptchaOculto}}  (formulario de contacto: config.formularioContacto)
+     {{formCerrado}} {{formCaptcha}} {{formDisabled}} {{formClaseCerrado}} {{formAviso}} {{formCaptchaOculto}}
+                     (formulario de contacto y hCaptcha: interruptores del panel o, si no, src/config.js)
      {{logo64}} {{logo192}} {{videoPromo}}  (imágenes y vídeo: del back-office o, si no, los de img/ y video/)
    Si falta un texto en algún idioma, el generador se detiene y lo indica.
 
@@ -110,6 +111,7 @@ function argumento(nombre) {
 const textoPlano = Object.fromEntries(IDIOMAS.map((l) => [l, new Set()]));
 let medios = {};
 let videoFinPanel; // ajuste del vídeo (no es un texto de la web)
+let ajustesPanel = {}; // interruptores del panel: { formulario: bool, captcha: bool }
 const RUTA_CONTENIDO = argumento("--contenido") || process.env.KRAKEN_CONTENIDO;
 const DIR_MEDIOS = process.env.KRAKEN_MEDIOS; // en el servidor: carpeta de los archivos subidos
 const RUTA_MEDIO = /^[a-z0-9]{2}\/[a-z0-9]{16,64}\.(png|jpg|webp|mp4|webm)$/;
@@ -144,6 +146,10 @@ if (RUTA_CONTENIDO) {
     if (m.origen === "vimeo" && !/^\d{6,12}$/.test(m.id)) throw new Error(`Id de Vimeo no válido en «${clave}»`);
   }
   medios = contenido.medios ?? {};
+  for (const [k, v] of Object.entries(contenido.ajustes ?? {})) {
+    if (typeof v !== "boolean") throw new Error(`Ajuste no válido en el contenido: ${k}`);
+  }
+  ajustesPanel = contenido.ajustes ?? {};
   console.log(`· Contenido del back-office: ${aplicados} textos y ${Object.keys(medios).length} archivos`);
 }
 
@@ -352,15 +358,23 @@ if (!fs.existsSync(path.join(RAIZ, "css", "estilos.css"))) {
 
 // ----- Generación -----
 // Se vacía el contenido de dist/ (no la carpeta: en Windows puede estar abierta y bloqueada)
-// Formulario de contacto activo o desactivado (config.formularioContacto)
+// Formulario de contacto y hCaptcha: lo que diga el panel o, si no, src/config.js
+const FORMULARIO_ACTIVO = ajustesPanel.formulario ?? config.formularioContacto !== false;
+const CAPTCHA_ACTIVO = ajustesPanel.captcha ?? config.captcha !== false;
+
 function variablesFormulario(lang) {
-  if (config.formularioContacto !== false) {
-    return { formCerrado: "false", formDisabled: "", formClaseCerrado: "", formAviso: "", formCaptchaOculto: "" };
+  if (FORMULARIO_ACTIVO) {
+    return {
+      formCerrado: "false", formDisabled: "", formClaseCerrado: "", formAviso: "",
+      formCaptcha: String(CAPTCHA_ACTIVO),
+      formCaptchaOculto: CAPTCHA_ACTIVO ? "" : ' style="display:none"', // sin captcha: ni widget ni hueco
+    };
   }
   const aviso = textos[lang]["form.closed"];
   if (!aviso) throw new Error(`Falta el texto «form.closed» en ${lang}`);
   return {
     formCerrado: "true",
+    formCaptcha: "false",
     formDisabled: "disabled",
     formClaseCerrado: " opacity-50 select-none",
     formCaptchaOculto: ' style="display:none"', // sin captcha: que no quede su hueco
@@ -408,6 +422,8 @@ for (const [id, pagina] of Object.entries(config.paginas)) {
 for (const dir of ["css", "js", "fuentes", "img", "video"]) fs.cpSync(path.join(RAIZ, dir), path.join(DIST, dir), { recursive: true });
 // Parte de servidor (formulario en PHP y .htaccess): sin claves, que van en el .env del VPS
 fs.cpSync(path.join(RAIZ, "servidor"), DIST, { recursive: true });
+// Ajustes para el servidor (contacto.php). Archivo oculto: Nginx no sirve los que empiezan por punto
+fs.writeFileSync(path.join(DIST, "api", ".ajustes.json"), JSON.stringify({ formulario: FORMULARIO_ACTIVO, captcha: CAPTCHA_ACTIVO }) + "\n");
 // Los navegadores piden /favicon.ico en la raíz aunque no se enlace
 fs.copyFileSync(path.join(RAIZ, "img", "favicon.ico"), path.join(DIST, "favicon.ico"));
 
