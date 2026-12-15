@@ -11,6 +11,25 @@
 (function () {
   "use strict";
 
+  // Vídeo de YouTube/Vimeo (elegido en el back-office): portada con enlace. Al pulsarla se
+  // sustituye por el reproductor en modo sin cookies; antes no se conecta con terceros.
+  const externo = document.getElementById("video-externo");
+  if (externo) {
+    externo.addEventListener("click", (e) => {
+      const url = externo.dataset.embed;
+      if (!/^https:\/\/(www\.youtube-nocookie\.com|player\.vimeo\.com)\//.test(url || "")) return; // sin JS válido: abre el enlace
+      e.preventDefault();
+      const marco = document.createElement("iframe");
+      marco.src = url;
+      marco.title = externo.getAttribute("aria-label") || "";
+      marco.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      marco.allowFullscreen = true;
+      marco.className = "absolute inset-0 w-full h-full";
+      externo.replaceWith(marco);
+    });
+    return;
+  }
+
   const video = document.getElementById("video-promo");
   const boton = document.getElementById("video-promo-boton");
   if (!video || !boton) return;

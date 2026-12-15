@@ -1,11 +1,13 @@
 # =========================================================
 # DESPLIEGUE EN PRODUCCIÓN (VPS de Hostinger)
-# Cada push a «main» compila la web y sube dist/ al VPS.
+# Cada push a «main» comprueba que la web compila y sube el CÓDIGO al VPS. Allí el servicio
+# «kraken-publicar» la compila con el contenido publicado en el back-office y la pone en línea
+# (así un push nunca deshace lo que se ha editado en el panel).
 # También se puede lanzar a mano: pestaña Actions → «Desplegar en producción» → Run workflow.
 #
 # La clave (secreto VPS_DEPLOY_KEY) es del usuario «deploy-web» del VPS y SOLO puede
-# sincronizar archivos dentro de /var/www/kraken/public_html (rrsync): sin terminal,
-# sin acceso al .env ni a las aplicaciones.
+# sincronizar archivos dentro de /var/www/kraken/despliegue/fuente (rrsync): sin terminal,
+# sin acceso al .env, al panel ni a las aplicaciones.
 # =========================================================
 name: Desplegar en producción
 
@@ -39,18 +41,18 @@ jobs:
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
 
-      - name: Instalar y compilar
+      - name: Instalar y compilar (comprobación)
         run: |
           npm ci
           npm run build
 
       - name: Comprobar que no se sube nada secreto
         run: |
-          if find dist -name ".env*" | grep -q .; then
-            echo "::error::dist/ contiene un archivo .env: no se despliega"; exit 1
+          if find . -path ./node_modules -prune -o -name ".env*" ! -name ".env.example" -print | grep -q .; then
+            echo "::error::Hay un archivo .env en el repositorio: no se despliega"; exit 1
           fi
 
       - name: Preparar la clave SSH
@@ -63,13 +65,28 @@ jobs:
           chmod 600 ~/.ssh/deploy
           echo "$HUELLA_VPS" > ~/.ssh/known_hosts
 
-      - name: Subir dist/ al VPS
+      - name: Subir el código al VPS
+        # Solo lo necesario para compilar (el CSS ya va compilado: el servidor no usa npm).
         # -c: compara por contenido (en cada ejecución las fechas de los archivos son nuevas)
-        # --delete: borra del servidor lo que ya no existe en dist/ (el .env está fuera, no se toca)
         run: |
-          rsync -rlptzc --delete --chmod=D755,F644 --stats \
-            -e "ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
-            dist/ "deploy-web@$VPS:/"
+          SSH="ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          rsync -rlptzc --delete --chmod=D755,F644 -e "$SSH" \
+            --include='/build.js' --include='/package.json' \
+            --include='/src/***' --include='/css/***' --include='/js/***' --include='/fuentes/***' \
+            --include='/img/***' --include='/video/***' --include='/servidor/***' \
+            --exclude='*' \
+            ./ "deploy-web@$VPS:/"
+          # Último paso: la marca con el commit avisa al servidor de que ya está todo subido
+          echo "$GITHUB_SHA" > .listo
+          rsync -rltc --chmod=F644 -e "$SSH" .listo "deploy-web@$VPS:/.listo"
+
+      - name: Esperar a que el servidor la publique
+        run: |
+          for i in $(seq 1 36); do
+            if [ "$(curl -s --max-time 10 "$WEB/version.txt")" = "$GITHUB_SHA" ]; then echo "✓ Publicada ($GITHUB_SHA)"; exit 0; fi
+            sleep 5
+          done
+          echo "::error::El servidor no ha publicado la versión en 3 minutos (journalctl -u kraken-publicar)"; exit 1
 
       - name: Comprobar la web publicada
         run: |

@@ -99,19 +99,33 @@ Comprobación rápida, desde tu ordenador: `https://kraken-components.cloud/.env
 
 ### Despliegue automático (GitHub Actions)
 
-Cada `git push` a `main` publica la web en el VPS (`.github/workflows/deploy.yml`): compila, sube `dist/` con
-`rsync` y comprueba que la web, la versión francesa y el formulario responden y que `/.env` da 404. También se puede
-lanzar a mano en **Actions → Desplegar en producción → Run workflow**.
+Cada `git push` a `main` publica la web en el VPS (`.github/workflows/deploy.yml`): comprueba que compila, sube el
+**código** a `/var/www/kraken/despliegue/fuente` y espera a que el servidor la publique (`/version.txt` = commit).
+En el VPS, el servicio `kraken-publicar` la compila **con el contenido publicado en el back-office** (así un push no
+deshace lo editado en el panel), la comprueba y la copia a `public_html`. Después se comprueba que la web, la versión
+francesa y el formulario responden y que `/.env` da 404. También se puede lanzar a mano en **Actions → Desplegar en
+producción → Run workflow**.
 
 - **Clave:** secreto `VPS_DEPLOY_KEY` del repositorio (Settings → Secrets and variables → Actions). Es la clave privada
-  del usuario `deploy-web` del VPS, que **solo** puede sincronizar archivos dentro de `/var/www/kraken/public_html`
-  (`rrsync` en su `authorized_keys`): no abre terminal ni puede leer el `.env` ni las aplicaciones.
+  del usuario `deploy-web` del VPS, que **solo** puede sincronizar archivos dentro de `/var/www/kraken/despliegue/fuente`
+  (`rrsync` en su `authorized_keys`): no abre terminal ni puede leer el `.env`, el panel ni las aplicaciones.
 - **Huella del VPS:** está en el workflow (`HUELLA_VPS`). Si se reinstala el servidor, cambia: obtén la nueva con
   `ssh-keyscan -t ed25519 189.105.60.194` y actualízala.
 - **Cambiar la clave:** crea otra (`ssh-keygen -t ed25519 -N "" -f deploy-web`), sustituye la línea de
   `/home/deploy-web/.ssh/authorized_keys` en el VPS (manteniendo el prefijo `command="/usr/bin/rrsync …",restrict`) y
   pega la privada en el secreto.
 - Lo que no está en `dist/` se borra del servidor (`--delete`); el `.env` está fuera de `public_html` y no se toca.
+
+### Back-office (contenido editable)
+
+Los textos, imágenes y vídeo de la página principal se editan en **https://admin.kraken-components.cloud/user-back-office**
+(proyecto aparte: `kraken-cms`). Lo que hay en `src/textos/*.js`, `img/` y `video/` es el **respaldo**: se usa cuando el
+panel no trae un valor. `build.js` acepta el contenido publicado con `node build.js --contenido publicado.json`:
+los textos simples se escapan, los textos con formato pasan por una lista cerrada de etiquetas y los archivos se
+sirven desde `/media/`. Sin `--contenido`, la web sale igual que siempre.
+
+Si añades o cambias claves de texto, vuelve a exportarlas para el panel:
+`node herramientas/exportar-contenido.js ../kraken-cms/database/seeders/data/contenido-inicial.json`.
 
 ## Ver la web en local
 

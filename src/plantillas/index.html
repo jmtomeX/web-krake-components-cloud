@@ -32,7 +32,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-page-margin h-16 flex items-center justify-between gap-2 sm:gap-gutter-md">
       <div class="flex items-center gap-2 sm:gap-gutter-md">
         <a href="#inicio" class="flex items-center gap-gutter-sm rounded" aria-label="{{attr:nav.home}}">
-          <img src="{{raiz}}img/logo-64.png" width="32" height="32" alt="" class="w-8 h-8 shrink-0 max-[359px]:hidden">
+          <img src="{{logo64}}" width="32" height="32" alt="" class="w-8 h-8 shrink-0 max-[359px]:hidden">
           <span class="font-display text-[18px] sm:text-[22px] leading-none tracking-wide text-light-on-surface whitespace-nowrap">Kraken <span class="text-light-primary">Components</span></span>
         </a>
         <!-- Con el menú completo (desde 1024 px) la versión no cabe -->
@@ -68,7 +68,7 @@
     <!-- ===== Portada ===== -->
     <section id="inicio" class="bg-light-surface-container-lowest border-b border-light-outline-variant py-section-lg">
       <div class="max-w-4xl mx-auto px-page-margin text-center flex flex-col items-center gap-gutter-lg">
-        <img src="{{raiz}}img/logo-192.png" width="96" height="96" alt="{{attr:hero.logoAlt}}" class="w-24 h-24" fetchpriority="high">
+        <img src="{{logo192}}" width="96" height="96" alt="{{attr:hero.logoAlt}}" class="w-24 h-24" fetchpriority="high">
 
         <div class="flex flex-col items-center gap-gutter-md">
           <p class="font-label text-label-md uppercase tracking-widest text-light-primary">{{hero.eyebrow}}</p>
@@ -118,10 +118,7 @@
          Sin JavaScript se ve el póster. Con «reducir movimiento» o ahorro de datos no arranca solo.
          data-fin: segundo en el que vuelve a empezar (el vídeo acaba con el logo, que no se muestra). -->
     <section class="relative w-full aspect-video bg-light-inverse-surface overflow-hidden" aria-label="{{attr:video.aria}}">
-      <video id="video-promo" class="absolute inset-0 w-full h-full object-cover" muted loop playsinline preload="none"
-        poster="{{raiz}}img/video-promo-poster.jpg" data-src="{{raiz}}video/promo-kraken.mp4" data-fin="10.7" aria-label="{{attr:video.aria}}"></video>
-      <button type="button" id="video-promo-boton" hidden data-pausar="{{attr:video.pause}}" data-reproducir="{{attr:video.play}}"
-        class="absolute bottom-3 right-3 sm:bottom-5 sm:right-5 px-gutter-md py-2 rounded-full bg-light-inverse-surface/75 text-light-inverse-on-surface backdrop-blur font-label text-label-md hover:bg-light-inverse-surface transition-colors duration-state-change">{{video.pause}}</button>
+      {{videoPromo}}
     </section>
 
     <!-- ===== 1. Fichaje desde varios dispositivos (demo interactiva) ===== -->
