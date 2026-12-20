@@ -30,6 +30,8 @@ module.exports = {
   "nav.contacto": "Contact",
   "nav.cta": "Demander une démo",
   "nav.contratar": "S’abonner",
+  "nav.menu": "Ouvrir le menu",
+  "nav.cerrarMenu": "Fermer le menu",
 
   // ----- Accueil -----
   "hero.logoAlt": "Logo de Kraken Components",
@@ -324,6 +326,8 @@ module.exports = {
   "cta.lead": "Nous vous présentons Kraken Components avec les données de votre entreprise : borne de pointage, calendriers par horaires, chantiers et devis.",
   "cta.btnContact": "Demander une démo",
   "cta.btnDemo": "Revoir la démo interactive",
+  "resenas.ver": "Voir nos avis Google",
+  "resenas.escribir": "Laisser un avis",
 
   // ----- Contact -----
   "contact.label": "Contact",

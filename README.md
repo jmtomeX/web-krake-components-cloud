@@ -13,10 +13,11 @@ vacaciones, obras y facturación), basada en el diseño de `kraken_components_we
   verificado en el servidor, campo trampa, tiempo mínimo, límite de envíos por IP y envío por SMTP.
   Las claves están en un `.env` fuera de la carpeta pública: nunca llegan al navegador ni a Git.
 - **Aviso de cookies** (normas de la CNIL): aceptar, rechazar y configurar con el mismo peso, elección guardada 6 meses,
-  enlace «Configurar cookies» en el pie y política de cookies. Google Analytics 4 solo se carga si se aceptan las analíticas.
+  enlace «Configurar cookies» en el pie y política de cookies. Google Analytics 4 y Microsoft Clarity solo se cargan si se aceptan las analíticas;
+  Meta Pixel, si se acepta la publicidad. Sin ninguna herramienta configurada no sale el aviso (solo hay cookies necesarias).
 - **SEO:** HTML estático en cada idioma, `canonical`, `hreflang`, Open Graph, datos estructurados
   (schema.org), `sitemap.xml`, `robots.txt`, CSS compilado y minificado (~35 KB) y sin recursos de terceros
-  hasta que el visitante acepta las cookies analíticas.
+  hasta que el visitante acepta las cookies analíticas. Verificación de Google Search Console desde el panel.
 
 ## Requisitos
 
@@ -46,7 +47,7 @@ Mientras editas estilos puedes dejar `npm run dev` abierto (recompila el CSS al 
 | Dominio real (canonical, hreflang, sitemap, Open Graph) | `src/config.js` → `dominio` |
 | Clave de sitio de hCaptcha (pública; cuenta gratis en <https://dashboard.hcaptcha.com>) | `src/config.js` → `hcaptchaSitekey` |
 | Claves secretas: hCaptcha y correo SMTP | `.env` **en el VPS** (plantilla: `.env.example`) |
-| ID de Google Analytics 4 (`G-XXXXXXXXXX`, opcional; es público) | `js/cookies.js` → `GA_ID` |
+| Analítica y verificación (opcional): Google Analytics 4, Search Console, Microsoft Clarity y Meta Pixel. Cada una con su interruptor, desactivado de serie. Solo identificadores; la web genera el código y la política de cookies solo menciona las activas | Back-office → «Analítica y verificación» (respaldo: `src/config.js` → `analitica`) |
 | Datos de la empresa, del alojamiento y del correo (lo marcado entre `[corchetes]`) | `src/legal/es/*.html` y `src/legal/fr/*.html` |
 
 Después, sigue «Publicar en Hostinger VPS» y envía el sitemap
@@ -127,6 +128,40 @@ sirven desde `/media/`. Sin `--contenido`, la web sale igual que siempre.
 Si añades o cambias claves de texto, vuelve a exportarlas para el panel:
 `node herramientas/exportar-contenido.js ../kraken-cms/database/seeders/data/contenido-inicial.json`.
 
+### Diseño (colores y tipografías)
+
+Desde la pantalla **«Diseño»** del panel se elige un tema (Kraken, Azul corporativo, Bosque, Terracota o Grafito), se
+retocan 5 colores de marca (principal, acento, fondo oscuro, fondo claro y texto) y la tipografía de los títulos y del texto.
+
+- Colores y familias son **variables CSS** (`--c-<tono>`, `--f-titulos`, `--f-texto`): `tailwind.config.js` y
+  `src/estilos.css` las usan y `build.js` las rellena en un `<style id="tema">` de cada página, con los `@font-face` de
+  las dos fuentes elegidas (solo esas se descargan). Sin diseño en el panel, la web sale **idéntica** a la original.
+- `herramientas/tema.js`: paleta original (`TONOS_KRAKEN`), temas y cálculo. Al cambiar un color base, sus tonos se
+  desplazan lo mismo en OKLCH. Comprueba el contraste WCAG: si el texto normal no llega a 4,5:1, **no se publica**.
+- `herramientas/fuentes.js`: catálogo de tipografías (todas OFL, servidas desde `fuentes/`, nada de Google).
+  Para añadir una: añádela allí con su nombre de Google Fonts y ejecuta `node herramientas/descargar-fuentes.js`
+  (una vez, necesita internet; deja los woff2 y la licencia en `fuentes/`).
+- Pruebas: `node herramientas/probar-tema.js` y `node herramientas/probar-build-diseno.js <dist/index.html sin panel>`.
+- **Cada vez que cambies `tema.js` o `fuentes.js`**, exporta al panel el catálogo, el cálculo (la vista previa usa el
+  mismo código) y las fuentes: `node herramientas/exportar-diseno.js ../kraken-cms`.
+
+### Diseño de página (parallax, columnas, páginas propias y menú)
+
+En el panel, **Diseño › Diseño de página**. Lo que llega en el contenido publicado (`diseno.parallax`, `diseno.columnas`,
+`paginas`, `menu` y los textos `pagina.<id>.*`) lo aplica `build.js` con `herramientas/paginas.js`:
+
+- **Cabecera y pie compartidos** en `src/plantillas/partes/` (`{{parte:cabecera}}`, `{{parte:pie}}`), que usan la portada y la
+  plantilla de las páginas propias (`src/plantillas/pagina.html`). El menú lo genera `build.js` (el original o el del panel).
+- **Páginas propias**: un archivo por idioma (`servicios.html`, `fr/services.html`) con selector de idioma, canonical,
+  hreflang y sitemap. Plantillas *Texto*, *Bloques* (tarjetas en 1, 2 o 3 columnas; 1 en el móvil) y *Texto con imagen*.
+- **Menú móvil** (botón ☰, `js/menu.js`): solo si hay menú personalizado o páginas propias.
+- **Parallax**: clase `parallax` en `<html>` y CSS con animaciones ligadas al scroll en `src/estilos.css` (solo si el
+  navegador lo admite y sin «reducir movimiento»).
+- **Validación**: rutas (`[a-z0-9-]`, sin nombres reservados ni repetidas), enlaces (`https://`, `mailto:`, `#ancla`,
+  `pagina:<id>`) y etiquetas; cualquier valor raro detiene la publicación.
+- **Sin nada de esto en el panel, la web sale idéntica** a la de siempre.
+- Pruebas: `node herramientas/probar-paginas.js <carpeta dist de referencia>` (compila la web en varios casos).
+
 ## Ver la web en local
 
 Sirve `dist/` con un servidor local (por ejemplo `npx serve dist`) y abre la dirección que indique.
@@ -151,7 +186,7 @@ js/
   demo.js             Demo interactiva (terminal de fichaje, planificación, vacaciones, Excel)
   importacion.js      Campos de la importación desde Excel (los mismos que la app) y plantilla .xlsx
   formulario.js       Envío del formulario de contacto
-  cookies.js          Aviso y panel de cookies + Google Analytics con consentimiento
+  cookies.js          Aviso y panel de cookies + GA4, Clarity y Meta Pixel con consentimiento
   antispam.js         hCaptcha + tiempo mínimo
 fuentes/              Anton, Inter y los iconos Material Symbols (solo los usados) + licencias
 img/                  Logotipo e iconos (favicon, apple-touch, manifiesto, imagen para redes sociales)
@@ -202,6 +237,6 @@ añadiendo su nombre a `icon_names` (en orden alfabético), descarga el `.woff2`
 y sustituye el archivo:
 
 ```
-https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block&icon_names=backspace,barcode_scanner,calendar_month,check_circle,dialpad,download,event_available,location_on,lock,login,logout,mail,my_location,pin,play_arrow,qr_code_2,qr_code_scanner,receipt_long,schedule,smartphone,support_agent,upload_file
+https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block&icon_names=backspace,barcode_scanner,calendar_month,check_circle,dialpad,download,event_available,location_on,lock,login,logout,mail,my_location,pin,play_arrow,qr_code_2,qr_code_scanner,rate_review,receipt_long,schedule,smartphone,star,support_agent,upload_file
 ```
 # web-krake-components-cloud

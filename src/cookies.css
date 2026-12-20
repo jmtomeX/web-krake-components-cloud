@@ -136,6 +136,7 @@
   background: var(--accent-soft); color: var(--accent-strong);
 }
 .ck-etiqueta--analitica { background: #fff3bf; color: #5c4400; }
+.ck-etiqueta--publicidad { background: #fde2e4; color: #7a1d2b; }
 
 @media (prefers-reduced-motion: reduce) {
   .ck-banner, .ck-panel[open] { animation: none; }

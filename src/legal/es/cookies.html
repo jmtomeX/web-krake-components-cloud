@@ -3,18 +3,23 @@
       tabla coincide con las cookies reales de la web publicada (empresa en
       Francia: art. 82 Loi Informatique et Libertés + directrices CNIL) y haz revisar
       este texto por un profesional antes de publicar.
+
+      Las partes con data-herramienta="…" solo se publican si esa herramienta está
+      activa en el back-office («Analítica y verificación»): ga4, clarity, metaPixel,
+      o los grupos analitica (GA4 o Clarity), publicidad (Meta Pixel), terceros (alguna)
+      y ninguna. Dentro no puede ir otra etiqueta igual (otro <div> dentro de un <div>…).
     -->
 
     <a href="{{url:index}}" class="legal__back">← Volver a la web</a>
       <p class="section-label">Legal</p>
       <h1 class="section-title">Política de cookies</h1>
-      <p class="legal__date">Última actualización: <time datetime="2026-12-01">1 de diciembre de 2026</time></p>
+      <p class="legal__date">Última actualización: <time datetime="2026-12-18">18 de diciembre de 2026</time></p>
 
-      <h2>1. Qué son las cookies</h2>
-      <p>Son pequeños archivos que una web guarda en tu navegador para recordar información sobre tu visita. Algunas son imprescindibles para que la web funcione; otras, como las de análisis, solo se instalan si nos das permiso.</p>
+      <h2>Qué son las cookies</h2>
+      <p>Son pequeños archivos que una web guarda en tu navegador para recordar información sobre tu visita. Algunas son imprescindibles para que la web funcione; otras, como las de análisis o publicidad, solo se instalan si nos das permiso.</p>
       <p>Kraken Components es una empresa establecida en Francia. Esta política cumple el artículo 82 de la Loi Informatique et Libertés (que transpone la Directiva europea «ePrivacy»), el RGPD y las directrices y la recomendación de la CNIL sobre cookies y otros rastreadores. Rechazar las cookies no necesarias no te impide usar la web.</p>
 
-      <h2>2. Qué cookies usamos</h2>
+      <h2>Qué cookies usamos</h2>
       <div class="ck-tabla-envoltorio">
         <table class="ck-tabla">
           <thead><tr><th>Nombre</th><th>Titular</th><th>Finalidad</th><th>Duración</th><th>Tipo</th></tr></thead>
@@ -22,20 +27,39 @@
             <tr><td>kraken_consent</td><td>Kraken Components</td><td>Guarda tu elección sobre las cookies.</td><td>6 meses</td><td><span class="ck-etiqueta">Necesaria</span></td></tr>
             <tr><td>kraken_idioma</td><td>Kraken Components</td><td>Recuerda el idioma que eliges (almacenamiento local del navegador).</td><td>Hasta que la borres</td><td><span class="ck-etiqueta">Necesaria</span></td></tr>
             <tr><td>Cookies de hCaptcha</td><td>hCaptcha (Intuition Machines, Inc.)</td><td>Protección antispam del formulario de contacto.</td><td>Según hCaptcha</td><td><span class="ck-etiqueta">Necesaria</span></td></tr>
-            <tr><td>_ga</td><td>Google Analytics</td><td>Distingue a los visitantes de forma anónima para elaborar estadísticas.</td><td>13 meses</td><td><span class="ck-etiqueta ck-etiqueta--analitica">Medición de audiencia</span></td></tr>
-            <tr><td>_ga_&lt;ID&gt;</td><td>Google Analytics</td><td>Mantiene el estado de la sesión de análisis.</td><td>13 meses</td><td><span class="ck-etiqueta ck-etiqueta--analitica">Medición de audiencia</span></td></tr>
+            <tr data-herramienta="ga4"><td>_ga</td><td>Google Analytics</td><td>Distingue a los visitantes de forma anónima para elaborar estadísticas.</td><td>13 meses</td><td><span class="ck-etiqueta ck-etiqueta--analitica">Medición de audiencia</span></td></tr>
+            <tr data-herramienta="ga4"><td>_ga_&lt;ID&gt;</td><td>Google Analytics</td><td>Mantiene el estado de la sesión de análisis.</td><td>13 meses</td><td><span class="ck-etiqueta ck-etiqueta--analitica">Medición de audiencia</span></td></tr>
+            <tr data-herramienta="clarity"><td>_clck</td><td>Microsoft Clarity</td><td>Distingue a los visitantes con un identificador seudónimo para agrupar sus visitas.</td><td>1 año</td><td><span class="ck-etiqueta ck-etiqueta--analitica">Medición de audiencia</span></td></tr>
+            <tr data-herramienta="clarity"><td>_clsk</td><td>Microsoft Clarity</td><td>Une las páginas vistas en una misma visita para reproducirla.</td><td>1 día</td><td><span class="ck-etiqueta ck-etiqueta--analitica">Medición de audiencia</span></td></tr>
+            <tr data-herramienta="metaPixel"><td>_fbp</td><td>Meta (Facebook / Instagram)</td><td>Identifica el navegador para medir nuestros anuncios y mostrar anuncios a quienes nos han visitado.</td><td>3 meses</td><td><span class="ck-etiqueta ck-etiqueta--publicidad">Publicidad</span></td></tr>
+            <tr data-herramienta="metaPixel"><td>_fbc</td><td>Meta (Facebook / Instagram)</td><td>Recuerda que llegaste pulsando uno de nuestros anuncios.</td><td>3 meses</td><td><span class="ck-etiqueta ck-etiqueta--publicidad">Publicidad</span></td></tr>
           </tbody>
         </table>
       </div>
+      <p data-herramienta="ninguna">Ahora mismo solo usamos las cookies necesarias, que no requieren tu consentimiento.</p>
 
-      <h2>3. Qué medimos con Google Analytics</h2>
+      <div data-herramienta="ga4">
+      <h2>Qué medimos con Google Analytics</h2>
       <p>Si aceptas las cookies analíticas, Google Analytics 4 nos muestra estadísticas agregadas sobre las visitas: país, región y ciudad aproximados (calculados a partir de la dirección IP, que Google Analytics no guarda), idioma, tipo de dispositivo, navegador y sistema operativo, cómo has llegado a la web (buscador, redes sociales, enlace directo…), qué secciones visitas y cuánto tiempo, y acciones como enviar el formulario de contacto o pulsar «Solicitar demo». No podemos identificarte personalmente con estos datos. Hemos desactivado las funciones publicitarias y de señales de Google.</p>
       <p>Google Analytics es un servicio de Google Ireland Ltd. Algunos datos pueden transferirse a Google LLC (EE. UU.), adherida al Marco de Privacidad de Datos UE-EE. UU. Los datos se conservan <mark>[14 meses]</mark>. Más información en la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">política de privacidad de Google</a>.</p>
+      </div>
 
-      <h2>4. Cómo aceptar, rechazar o cambiar tu elección</h2>
-      <p>La primera vez que entras te preguntamos qué cookies aceptas; rechazar es tan sencillo como aceptar. Guardamos tu elección durante 6 meses y después volvemos a preguntarte. Puedes cambiarla en cualquier momento:</p>
+      <div data-herramienta="clarity">
+      <h2>Qué medimos con Microsoft Clarity</h2>
+      <p>Si aceptas las cookies analíticas, Microsoft Clarity registra de forma seudónima cómo se usa la página (clics, desplazamiento y movimientos del ratón) y nos lo muestra en mapas de calor y reproducciones de visitas, para ver qué partes de la web funcionan y cuáles no. Clarity oculta el contenido de los campos de los formularios: no vemos lo que escribes. No usamos estos datos para identificarte.</p>
+      <p>Microsoft Clarity es un servicio de Microsoft Ireland Operations Ltd. Algunos datos pueden transferirse a Microsoft Corporation (EE. UU.), adherida al Marco de Privacidad de Datos UE-EE. UU. Los datos se conservan <mark>[13 meses]</mark>. Más información en la <a href="https://privacy.microsoft.com/es-es/privacystatement" target="_blank" rel="noopener">declaración de privacidad de Microsoft</a>.</p>
+      </div>
+
+      <div data-herramienta="metaPixel">
+      <h2>Publicidad: píxel de Meta</h2>
+      <p>Solo si aceptas las cookies de publicidad, usamos el píxel de Meta para saber si llegas a la web desde nuestros anuncios en Facebook o Instagram, medir su eficacia y mostrar anuncios a personas que ya nos han visitado. Meta puede relacionar esta información con tu cuenta de Facebook o Instagram si la tienes.</p>
+      <p>Para la recogida y el envío de estos datos a Meta, Kraken Components y Meta Platforms Ireland Ltd. son corresponsables del tratamiento; lo que Meta haga después con ellos es responsabilidad suya. Algunos datos pueden transferirse a Meta Platforms, Inc. (EE. UU.), adherida al Marco de Privacidad de Datos UE-EE. UU. Más información en la <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">política de privacidad de Meta</a>, donde también puedes gestionar tus preferencias de anuncios.</p>
+      </div>
+
+      <h2>Cómo aceptar, rechazar o cambiar tu elección</h2>
+      <p data-herramienta="terceros">La primera vez que entras te preguntamos qué cookies aceptas; rechazar es tan sencillo como aceptar. Guardamos tu elección durante 6 meses y después volvemos a preguntarte (también si empezamos a usar otra herramienta). Puedes cambiarla en cualquier momento:</p>
       <p><button type="button" class="btn" data-cookies-config>Configurar cookies</button></p>
       <p>También puedes bloquear o borrar las cookies desde tu navegador: <a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener">Chrome</a>, <a href="https://support.mozilla.org/kb/clear-cookies-and-site-data-firefox" target="_blank" rel="noopener">Firefox</a>, <a href="https://support.apple.com/guide/safari/sfri11471/mac" target="_blank" rel="noopener">Safari</a> y <a href="https://support.microsoft.com/microsoft-edge/delete-cookies-in-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09" target="_blank" rel="noopener">Edge</a>. Si bloqueas las cookies necesarias, algunas partes de la web pueden no funcionar.</p>
 
-      <h2>5. Más información</h2>
+      <h2>Más información</h2>
       <p>Para saber cómo tratamos tus datos y cómo ejercer tus derechos, consulta la <a href="{{url:privacidad}}">política de privacidad</a>. También puedes consultar la información de la CNIL sobre cookies en <a href="https://www.cnil.fr/fr/cookies-et-autres-traceurs" target="_blank" rel="noopener">www.cnil.fr</a>.</p>

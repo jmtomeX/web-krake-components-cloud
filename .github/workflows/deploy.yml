@@ -67,6 +67,7 @@ jobs:
 
       - name: Subir el código al VPS
         # Solo lo necesario para compilar (el CSS ya va compilado: el servidor no usa npm).
+        # herramientas/: el cálculo del diseño (tema.js) y el catálogo de fuentes que carga build.js.
         # -c: compara por contenido (en cada ejecución las fechas de los archivos son nuevas)
         run: |
           SSH="ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
@@ -74,6 +75,8 @@ jobs:
             --include='/build.js' --include='/package.json' \
             --include='/src/***' --include='/css/***' --include='/js/***' --include='/fuentes/***' \
             --include='/img/***' --include='/video/***' --include='/servidor/***' \
+            --include='/herramientas/' --include='/herramientas/tema.js' --include='/herramientas/fuentes.js' \
+            --include='/herramientas/fuentes-archivos.json' --include='/herramientas/paginas.js' \
             --exclude='*' \
             ./ "deploy-web@$VPS:/"
           # Último paso: la marca con el commit avisa al servidor de que ya está todo subido

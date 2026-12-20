@@ -1,22 +1,35 @@
 /* =========================================================
-   COOKIES: consentimiento + Google Analytics 4
-   - Muestra el aviso de cookies hasta que el visitante decide.
-   - Google Analytics SOLO se carga si se aceptan las analíticas.
+   COOKIES: consentimiento + herramientas de analítica y publicidad
+   - Herramientas: Google Analytics 4 y Microsoft Clarity (categoría «Analíticas»)
+     y Meta Pixel (categoría «Publicidad»). Sus identificadores vienen del
+     back-office (o de src/config.js): build.js los deja en <script id="analitica">.
+   - Cada herramienta SOLO se carga si se acepta su categoría.
+   - Si no hay ninguna herramienta configurada no hay nada que aceptar: no sale el aviso.
    - Rechazar es tan fácil como aceptar (directrices y recomendación de cookies de la CNIL).
    - La elección se guarda 6 meses (recomendación de la CNIL); después se vuelve a preguntar.
-   - Las cookies de Google Analytics caducan a los 13 meses como máximo (CNIL).
+     También se vuelve a preguntar si cambian las herramientas configuradas.
+   - Las cookies de medición caducan a los 13 meses como máximo (CNIL).
    - El enlace «Configurar cookies» del pie permite cambiarla siempre.
    Se usa en todas las páginas de todos los idiomas (el idioma es el
    atributo lang de la página, que pone build.js).
    ========================================================= */
 (function () {
-  /* ===== CONFIGURACIÓN =====
-     ID de medición de Google Analytics 4 (analytics.google.com →
-     Administrar → Flujos de datos → Web). Tiene la forma G-XXXXXXXXXX. */
-  const GA_ID = "G-XXXXXXXXXX";
+  /* ===== CONFIGURACIÓN ===== */
+  // Identificadores publicados (build.js ya ha comprobado su formato; aquí se vuelve a comprobar)
+  const ID = (() => {
+    try { return JSON.parse(document.getElementById("analitica")?.textContent || "{}"); } catch { return {}; }
+  })();
+  const GA_ID = /^G-[A-Z0-9]{4,15}$/.test(ID.ga4 || "") ? ID.ga4 : "";
+  const CLARITY_ID = /^[a-z0-9]{6,20}$/.test(ID.clarity || "") ? ID.clarity : "";
+  const PIXEL_ID = /^[0-9]{10,20}$/.test(ID.metaPixel || "") ? ID.metaPixel : "";
+
+  const HAY_ANALITICAS = Boolean(GA_ID || CLARITY_ID);
+  const HAY_PUBLICIDAD = Boolean(PIXEL_ID);
+  // Si cambia el conjunto de herramientas, la elección guardada deja de valer y se vuelve a preguntar
+  const FIRMA = [GA_ID && "ga4", CLARITY_ID && "clarity", PIXEL_ID && "meta"].filter(Boolean).join(",");
 
   const NOMBRE_COOKIE = "kraken_consent";
-  const VERSION = 2;           // súbela si cambias las categorías: se volverá a preguntar
+  const VERSION = 3;           // súbela si cambias las categorías: se volverá a preguntar
   const DURACION_DIAS = 182;   // 6 meses: plazo recomendado por la CNIL para recordar la elección
   const GA_CADUCIDAD_SEG = 13 * 30 * 86400; // 13 meses: duración máxima de las cookies de medición según la CNIL
 
@@ -24,7 +37,10 @@
   const TEXTOS = {
     es: {
       titulo: "Usamos cookies",
-      texto: 'Usamos cookies propias necesarias para que la web funcione y, si nos das permiso, cookies de análisis de Google Analytics para saber cómo nos encuentras: desde qué país o ciudad nos visitas, qué dispositivo usas y qué secciones te interesan. Más información en la <a href="{politica}">política de cookies</a>.',
+      texto: 'Usamos cookies propias necesarias para que la web funcione y, si nos das permiso, otras para {fines}. Más información en la <a href="{politica}">política de cookies</a>.',
+      finAnaliticas: "saber cómo nos encuentras y qué secciones te interesan",
+      finPublicidad: "medir nuestros anuncios en Facebook e Instagram",
+      y: " y para ",
       aceptar: "Aceptar todas",
       rechazar: "Rechazar todas",
       configurar: "Configurar",
@@ -34,17 +50,20 @@
       necesariasTexto: "Guardan tu elección de cookies y permiten la protección antispam del formulario. Sin ellas la web no funciona correctamente.",
       siempre: "Siempre activas",
       analiticasTitulo: "Analíticas",
-      analiticasTexto: "Google Analytics nos indica, de forma agregada, desde qué país, región o ciudad nos visitas, con qué dispositivo y navegador, cómo llegas a la web y qué secciones visitas. Nos ayuda a mejorarla.",
+      analiticasGA: "Google Analytics nos indica, de forma agregada, desde qué país, región o ciudad nos visitas, con qué dispositivo y navegador, cómo llegas a la web y qué secciones visitas.",
+      analiticasClarity: "Microsoft Clarity nos muestra, sin identificarte, cómo se usa la página (clics y desplazamiento) en mapas de calor y reproducciones de visitas; no ve lo que escribes en los formularios.",
+      analiticasFin: "Nos ayuda a mejorar la web.",
+      publicidadTitulo: "Publicidad",
+      publicidadTexto: "El píxel de Meta nos dice si llegas desde nuestros anuncios en Facebook o Instagram, para medir su eficacia y mostrar anuncios a quienes ya nos han visitado. Meta puede relacionarlo con tu cuenta en esas redes.",
       guardar: "Guardar selección",
       cerrar: "Cerrar",
-      pieConfig: "Configurar cookies",
-      piePolitica: "Política de cookies",
-      piePrivacidad: "Política de privacidad",
-      pieAviso: "Aviso legal",
     },
     fr: {
       titulo: "Nous utilisons des cookies",
-      texto: 'Nous utilisons des cookies propres nécessaires au fonctionnement du site et, avec votre accord, des cookies de mesure d\'audience Google Analytics pour savoir comment vous nous trouvez : depuis quel pays ou quelle ville vous nous rendez visite, quel appareil vous utilisez et quelles sections vous intéressent. Plus d\'informations dans la <a href="{politica}">politique de cookies</a>.',
+      texto: 'Nous utilisons des cookies propres nécessaires au fonctionnement du site et, avec votre accord, d\'autres cookies pour {fines}. Plus d\'informations dans la <a href="{politica}">politique de cookies</a>.',
+      finAnaliticas: "savoir comment vous nous trouvez et quelles sections vous intéressent",
+      finPublicidad: "mesurer nos publicités sur Facebook et Instagram",
+      y: " et pour ",
       aceptar: "Tout accepter",
       rechazar: "Tout refuser",
       configurar: "Personnaliser",
@@ -54,13 +73,13 @@
       necesariasTexto: "Ils enregistrent votre choix de cookies et permettent la protection anti-spam du formulaire. Sans eux, le site ne fonctionne pas correctement.",
       siempre: "Toujours actifs",
       analiticasTitulo: "Mesure d'audience",
-      analiticasTexto: "Google Analytics nous indique, de manière agrégée, depuis quel pays, quelle région ou quelle ville vous nous rendez visite, avec quel appareil et quel navigateur, comment vous arrivez sur le site et quelles sections vous consultez. Cela nous aide à l'améliorer.",
+      analiticasGA: "Google Analytics nous indique, de manière agrégée, depuis quel pays, quelle région ou quelle ville vous nous rendez visite, avec quel appareil et quel navigateur, comment vous arrivez sur le site et quelles sections vous consultez.",
+      analiticasClarity: "Microsoft Clarity nous montre, sans vous identifier, comment la page est utilisée (clics et défilement) sous forme de cartes de chaleur et de rediffusions de visites ; il ne voit pas ce que vous saisissez dans les formulaires.",
+      analiticasFin: "Cela nous aide à améliorer le site.",
+      publicidadTitulo: "Publicité",
+      publicidadTexto: "Le pixel Meta nous indique si vous arrivez via nos publicités sur Facebook ou Instagram, afin d'en mesurer l'efficacité et de montrer des publicités aux personnes qui nous ont déjà rendu visite. Meta peut le relier à votre compte sur ces réseaux.",
       guardar: "Enregistrer mes choix",
       cerrar: "Fermer",
-      pieConfig: "Gérer les cookies",
-      piePolitica: "Politique de cookies",
-      piePrivacidad: "Politique de confidentialité",
-      pieAviso: "Mentions légales",
     },
   };
 
@@ -68,6 +87,18 @@
   const tx = (clave) => TEXTOS[idioma()][clave] ?? TEXTOS.es[clave];
   // Enlace a la política de cookies del mismo idioma: se toma del pie de la página
   const urlPolitica = () => document.querySelector("a[data-cookies-politica]")?.getAttribute("href") || "cookies.html";
+
+  // Textos que dependen de las herramientas configuradas
+  function textoCompuesto(clave) {
+    if (clave === "texto") {
+      const fines = [HAY_ANALITICAS && tx("finAnaliticas"), HAY_PUBLICIDAD && tx("finPublicidad")].filter(Boolean).join(tx("y"));
+      return tx("texto").replace("{fines}", fines);
+    }
+    if (clave === "analiticasTexto") {
+      return [GA_ID && tx("analiticasGA"), CLARITY_ID && tx("analiticasClarity"), tx("analiticasFin")].filter(Boolean).join(" ");
+    }
+    return tx(clave);
+  }
 
   /* ===== Guardar y leer la elección ===== */
   const esHttps = location.protocol === "https:";
@@ -82,27 +113,47 @@
     try {
       const datos = JSON.parse(bruto);
       const caducada = Date.now() - new Date(datos.fecha).getTime() > DURACION_DIAS * 864e5;
-      return datos.v === VERSION && !caducada ? datos : null;
+      return datos.v === VERSION && datos.h === FIRMA && !caducada ? datos : null;
     } catch { return null; }
   }
 
-  function guardar(analiticas) {
-    const datos = { v: VERSION, analiticas: Boolean(analiticas), fecha: new Date().toISOString() };
+  function guardar(analiticas, publicidad) {
+    const datos = {
+      v: VERSION, h: FIRMA,
+      analiticas: HAY_ANALITICAS && Boolean(analiticas),
+      publicidad: HAY_PUBLICIDAD && Boolean(publicidad),
+      fecha: new Date().toISOString(),
+    };
     const valor = encodeURIComponent(JSON.stringify(datos));
     document.cookie = `${NOMBRE_COOKIE}=${valor}; max-age=${DURACION_DIAS * 86400}; path=/; SameSite=Lax${esHttps ? "; Secure" : ""}`;
     try { localStorage.setItem(NOMBRE_COOKIE, JSON.stringify(datos)); } catch { /* sin almacenamiento */ }
     return datos;
   }
 
+  // Inserta un script externo (siempre con un identificador ya comprobado)
+  function cargarScript(src) {
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = src;
+    document.head.appendChild(s);
+  }
+
+  // Elimina cookies propias de una herramienta en el dominio y en sus dominios padre
+  function borrarCookies(esDeLaHerramienta) {
+    const nombres = document.cookie.split(";").map((c) => c.split("=")[0].trim()).filter(esDeLaHerramienta);
+    const partes = location.hostname.split(".");
+    const dominios = [""];
+    for (let i = 0; i < partes.length - 1; i++) dominios.push("." + partes.slice(i).join("."));
+    nombres.forEach((n) => dominios.forEach((d) => {
+      document.cookie = `${n}=; max-age=0; path=/${d ? "; domain=" + d : ""}`;
+    }));
+  }
+
   /* ===== Google Analytics 4 ===== */
-  const gaConfigurado = /^G-[A-Z0-9]+$/.test(GA_ID) && GA_ID !== "G-XXXXXXXXXX";
   let gaCargado = false;
 
   function cargarGA() {
-    if (!gaConfigurado) {
-      console.info("[cookies] Analíticas aceptadas, pero falta el ID de Google Analytics (GA_ID en js/cookies.js).");
-      return;
-    }
+    if (!GA_ID) return;
     window[`ga-disable-${GA_ID}`] = false;
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
@@ -110,7 +161,7 @@
       gtag("consent", "update", { analytics_storage: "granted" });
       return;
     }
-    // Modo de consentimiento v2: publicidad siempre denegada, analítica concedida
+    // Modo de consentimiento v2: publicidad de Google siempre denegada, analítica concedida
     gtag("consent", "default", {
       ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
       analytics_storage: "granted",
@@ -121,38 +172,69 @@
       cookie_expires: GA_CADUCIDAD_SEG,
       cookie_update: false, // no alargar la caducidad en cada visita
     });
-
-    const s = document.createElement("script");
-    s.async = true;
-    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`;
-    document.head.appendChild(s);
+    cargarScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`);
     gaCargado = true;
   }
 
   function desactivarGA() {
-    if (gaConfigurado) window[`ga-disable-${GA_ID}`] = true;
+    if (GA_ID) window[`ga-disable-${GA_ID}`] = true;
     if (window.gtag) gtag("consent", "update", { analytics_storage: "denied" });
-    borrarCookiesGA();
+    borrarCookies((n) => n === "_ga" || n.startsWith("_ga_") || n === "_gid" || n === "_gat");
   }
 
-  // Elimina las cookies _ga, _ga_XXXX… en el dominio y en sus dominios padre
-  function borrarCookiesGA() {
-    const nombres = document.cookie.split(";")
-      .map((c) => c.split("=")[0].trim())
-      .filter((n) => n === "_ga" || n.startsWith("_ga_") || n === "_gid" || n === "_gat");
-    const partes = location.hostname.split(".");
-    const dominios = [""];
-    for (let i = 0; i < partes.length - 1; i++) dominios.push("." + partes.slice(i).join("."));
-    nombres.forEach((n) => dominios.forEach((d) => {
-      document.cookie = `${n}=; max-age=0; path=/${d ? "; domain=" + d : ""}`;
-    }));
+  /* ===== Microsoft Clarity ===== */
+  let clarityCargado = false;
+
+  function cargarClarity() {
+    if (!CLARITY_ID) return;
+    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    if (!clarityCargado) {
+      cargarScript(`https://www.clarity.ms/tag/${encodeURIComponent(CLARITY_ID)}`);
+      clarityCargado = true;
+    }
+    window.clarity("consent"); // con consentimiento: Clarity puede usar sus cookies
+  }
+
+  function desactivarClarity() {
+    if (window.clarity) window.clarity("consent", false); // Clarity deja de medir y borra sus cookies
+    borrarCookies((n) => n === "_clck" || n === "_clsk");
+  }
+
+  /* ===== Meta Pixel ===== */
+  let pixelCargado = false;
+
+  function cargarPixel() {
+    if (!PIXEL_ID) return;
+    if (!window.fbq) {
+      // Cola mínima de Meta: guarda las llamadas hasta que llega fbevents.js
+      const fbq = window.fbq = function () { fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments); };
+      if (!window._fbq) window._fbq = fbq;
+      fbq.push = fbq; fbq.loaded = true; fbq.version = "2.0"; fbq.queue = [];
+    }
+    window.fbq("consent", "grant");
+    if (!pixelCargado) {
+      window.fbq("init", PIXEL_ID);
+      window.fbq("track", "PageView");
+      cargarScript("https://connect.facebook.net/en_US/fbevents.js");
+      pixelCargado = true;
+    }
+  }
+
+  function desactivarPixel() {
+    if (window.fbq) window.fbq("consent", "revoke");
+    borrarCookies((n) => n === "_fbp" || n === "_fbc");
+  }
+
+  function aplicar(c) {
+    if (c?.analiticas) { cargarGA(); cargarClarity(); } else { desactivarGA(); desactivarClarity(); }
+    if (c?.publicidad) cargarPixel(); else desactivarPixel();
   }
 
   let consentimiento = leer();
 
-  function decidir(analiticas) {
-    consentimiento = guardar(analiticas);
-    if (analiticas) cargarGA(); else desactivarGA();
+  function decidir(analiticas, publicidad) {
+    consentimiento = guardar(analiticas, publicidad);
+    aplicar(consentimiento);
     ocultarBanner();
     document.dispatchEvent(new CustomEvent("consentimientocambiado", { detail: consentimiento }));
   }
@@ -176,6 +258,20 @@
       <button type="button" class="btn" data-ck="aceptar" data-accion="aceptar"></button>
     </div>`;
 
+  // Una categoría con interruptor (solo si tiene alguna herramienta configurada)
+  const categoria = (id, hay) => `
+    <div class="ck-cat"${hay ? "" : " hidden"}>
+      <div class="ck-cat__cabeza">
+        <h3 id="ck-${id}-titulo" data-ck="${id}Titulo"></h3>
+        <label class="ck-switch">
+          <input type="checkbox" id="ck-${id}" aria-labelledby="ck-${id}-titulo">
+          <span class="ck-switch__pista" aria-hidden="true"></span>
+        </label>
+      </div>
+      <p data-ck="${id}Texto"></p>
+    </div>`;
+
+  const HAY_ALGO = HAY_ANALITICAS || HAY_PUBLICIDAD;
   const panel = document.createElement("dialog");
   panel.className = "ck-panel";
   panel.setAttribute("aria-labelledby", "ck-panel-titulo");
@@ -193,31 +289,24 @@
       </div>
       <p data-ck="necesariasTexto"></p>
     </div>
-
-    <div class="ck-cat">
-      <div class="ck-cat__cabeza">
-        <h3 id="ck-analiticas-titulo" data-ck="analiticasTitulo"></h3>
-        <label class="ck-switch">
-          <input type="checkbox" id="ck-analiticas" aria-labelledby="ck-analiticas-titulo">
-          <span class="ck-switch__pista" aria-hidden="true"></span>
-        </label>
-      </div>
-      <p data-ck="analiticasTexto"></p>
-    </div>
+    ${categoria("analiticas", HAY_ANALITICAS)}
+    ${categoria("publicidad", HAY_PUBLICIDAD)}
 
     <div class="ck-panel__acciones">
-      <button type="button" class="btn btn--outline" data-ck="guardar" data-accion="guardar"></button>
+      ${HAY_ALGO ? `<button type="button" class="btn btn--outline" data-ck="guardar" data-accion="guardar"></button>
       <button type="button" class="btn" data-ck="rechazar" data-accion="rechazar"></button>
-      <button type="button" class="btn" data-ck="aceptar" data-accion="aceptar"></button>
+      <button type="button" class="btn" data-ck="aceptar" data-accion="aceptar"></button>`
+    : '<button type="button" class="btn" data-ck="cerrar" data-accion="cerrar"></button>'}
     </div>`;
 
   document.body.append(banner, panel);
   const casillaAnaliticas = panel.querySelector("#ck-analiticas");
+  const casillaPublicidad = panel.querySelector("#ck-publicidad");
 
-  // Pone los textos en el idioma actual (aviso, panel y enlaces del pie)
+  // Pone los textos en el idioma actual (aviso y panel)
   function traducir() {
     document.querySelectorAll("[data-ck]").forEach((el) => {
-      const texto = tx(el.dataset.ck);
+      const texto = textoCompuesto(el.dataset.ck);
       // Solo textos propios de este archivo: es seguro usar innerHTML
       if (texto.includes("<a")) el.innerHTML = texto.replaceAll("{politica}", urlPolitica());
       else el.textContent = texto;
@@ -233,6 +322,7 @@
 
   function abrirConfiguracion() {
     casillaAnaliticas.checked = Boolean(consentimiento?.analiticas);
+    casillaPublicidad.checked = Boolean(consentimiento?.publicidad);
     if (typeof panel.showModal === "function") panel.showModal();
     else panel.setAttribute("open", "");
   }
@@ -245,9 +335,9 @@
   function alPulsar(e) {
     const accion = e.target.closest("[data-accion]")?.dataset.accion;
     if (!accion) return;
-    if (accion === "aceptar") { decidir(true); cerrarPanel(); }
-    if (accion === "rechazar") { decidir(false); cerrarPanel(); }
-    if (accion === "guardar") { decidir(casillaAnaliticas.checked); cerrarPanel(); }
+    if (accion === "aceptar") { decidir(true, true); cerrarPanel(); }
+    if (accion === "rechazar") { decidir(false, false); cerrarPanel(); }
+    if (accion === "guardar") { decidir(casillaAnaliticas.checked, casillaPublicidad.checked); cerrarPanel(); }
     if (accion === "configurar") abrirConfiguracion();
     if (accion === "cerrar") cerrarPanel();
   }
@@ -267,11 +357,8 @@
 
   /* ===== Arranque ===== */
   traducir();
-  if (consentimiento) {
-    if (consentimiento.analiticas) cargarGA();
-  } else {
-    mostrarBanner();
-  }
+  if (consentimiento) aplicar(consentimiento);
+  else if (HAY_ALGO) mostrarBanner(); // sin herramientas solo hay cookies necesarias: nada que preguntar
 
   /* ===== API pública para el resto de scripts ===== */
   window.Consentimiento = {
@@ -279,7 +366,7 @@
     estado: () => consentimiento,
     // Envía un evento a Google Analytics solo si hay consentimiento
     evento(nombre, parametros = {}) {
-      if (consentimiento?.analiticas && gaConfigurado && window.gtag) gtag("event", nombre, parametros);
+      if (consentimiento?.analiticas && GA_ID && window.gtag) gtag("event", nombre, parametros);
     },
   };
 })();

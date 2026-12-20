@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="{{lang}}"{{claseHtml}}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{titulo}}</title>
+  <meta name="description" content="{{descripcion}}">
+  {{seo}}
+
+  <!-- Iconos y manifiesto -->
+  <link rel="icon" href="{{raiz}}favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{raiz}}img/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{raiz}}img/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="256x256" href="{{raiz}}img/favicon-256x256.png">
+  <link rel="apple-touch-icon" href="{{raiz}}img/apple-touch-icon.png">
+  <link rel="manifest" href="{{raiz}}site.webmanifest">
+
+  <!-- Página propia creada en el panel (Diseño › Diseño de página): la genera build.js -->
+  {{precargaTitulos}}
+  <link rel="preload" href="{{raiz}}fuentes/material-symbols-outlined.woff2" as="font" type="font/woff2" crossorigin>
+  {{tema}}
+  <link rel="stylesheet" href="{{raiz}}css/estilos.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+  <a href="#contenido" class="skip-link">{{nav.skip}}</a>
+  {{avisoIdioma}}
+
+{{parte:cabecera}}
+
+{{contenidoPagina}}
+
+{{parte:pie}}
+
+  <script src="{{raiz}}js/cookies.js" defer></script>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>{{scriptMenu}}
+</body>
+</html>

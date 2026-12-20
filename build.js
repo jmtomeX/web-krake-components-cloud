@@ -35,7 +35,10 @@
    Lo que no venga en el archivo se queda como está (respaldo). El archivo es solo DATOS:
      - textos simples → se escapan (no pueden meter HTML);
      - textos con formato → solo pasan p, br, b, strong, i, em, ul, ol, li y a (https, mailto, {{url:…}});
-     - archivos → rutas con formato fijo dentro de /media/ (y, con KRAKEN_MEDIOS, se comprueba que existen).
+     - archivos → rutas con formato fijo dentro de /media/ (y, con KRAKEN_MEDIOS, se comprueba que existen);
+     - diseño (diseno.*) → tema, 5 colores #RRGGBB y 2 fuentes del catálogo; sin contraste suficiente no publica;
+     - analítica (analitica.*) → solo identificadores con formato fijo; el código lo genera la web (js/cookies.js).
+       Cada herramienta solo se usa si su interruptor del panel (ajustes.ga4, ajustes.clarity…) está activado.
    ========================================================= */
 const fs = require("fs");
 const path = require("path");
@@ -44,6 +47,9 @@ const RAIZ = __dirname;
 const SRC = path.join(RAIZ, "src");
 const DIST = path.join(RAIZ, "dist");
 const config = require("./src/config.js");
+const tema = require("./herramientas/tema.js");
+const fuentes = require("./herramientas/fuentes.js");
+const paginas = require("./herramientas/paginas.js");
 
 const IDIOMAS = Object.keys(config.idiomas);
 const PRINCIPAL = IDIOMAS[0]; // va en la raíz del sitio
@@ -61,7 +67,7 @@ function urlAbsoluta(lang, id) {
   return `${config.dominio}/${carpeta(lang)}${archivo === "index.html" ? "" : archivo}`;
 }
 
-const escaparAttr = (s) => String(s).replace(/&(?!\w+;|#\d+;)/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escaparAttr = (s) => String(s).replace(/&(?!\w+;|#\d+;)/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\{/g, "&#123;"); // «{» escapado: un texto no puede crear marcadores {{…}} en un atributo
 const sinEtiquetas = (s) => String(s).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 
 // ----- Textos -----
@@ -112,6 +118,11 @@ const textoPlano = Object.fromEntries(IDIOMAS.map((l) => [l, new Set()]));
 let medios = {};
 let videoFinPanel; // ajuste del vídeo (no es un texto de la web)
 let ajustesPanel = {}; // interruptores del panel: { formulario: bool, captcha: bool }
+const analiticaPanel = {}; // identificadores de analítica del panel: { ga4: "G-…", … }
+let menuPanelCrudo; // menú personalizado del panel (sin validar todavía)
+let paginasPanelCrudo; // páginas propias del panel (sin validar todavía)
+const textosPaginas = Object.fromEntries(IDIOMAS.map((l) => [l, {}])); // pagina.<id>.* → { valor, html }
+let disenoPanel = {}; // diseño del panel: { tema, principal, acento, fondoOscuro, fondoClaro, texto, fuenteTitulos, fuenteTexto }
 const RUTA_CONTENIDO = argumento("--contenido") || process.env.KRAKEN_CONTENIDO;
 const DIR_MEDIOS = process.env.KRAKEN_MEDIOS; // en el servidor: carpeta de los archivos subidos
 const RUTA_MEDIO = /^[a-z0-9]{2}\/[a-z0-9]{16,64}\.(png|jpg|webp|mp4|webm)$/;
@@ -125,6 +136,12 @@ if (RUTA_CONTENIDO) {
   for (const lang of IDIOMAS) {
     for (const [clave, valor] of Object.entries(contenido.textos?.[lang] ?? {})) {
       if (clave === "video.fin") { videoFinPanel = String(valor); continue; }
+      if (clave.startsWith("analitica.")) { analiticaPanel[clave.slice(10)] = valor; continue; } // no se traducen: igual en los dos idiomas
+      if (clave === "resenas.placeId") { analiticaPanel.resenas = valor; continue; }
+      if (clave.startsWith("pagina.")) { // páginas propias: se guardan tal cual y se escapan o filtran al pintarlas
+        textosPaginas[lang][clave] = { valor: String(valor), html: conHtml.has(clave) };
+        continue;
+      }
       if (!(clave in textos[lang])) { console.warn(`! El panel trae «${clave}», que la web no usa: se ignora.`); continue; }
       if (typeof valor !== "string" || !valor.trim()) continue; // vacío → se queda el texto de respaldo
       if (conHtml.has(clave)) {
@@ -150,7 +167,114 @@ if (RUTA_CONTENIDO) {
     if (typeof v !== "boolean") throw new Error(`Ajuste no válido en el contenido: ${k}`);
   }
   ajustesPanel = contenido.ajustes ?? {};
+  if (contenido.diseno !== undefined) {
+    if (typeof contenido.diseno !== "object" || contenido.diseno === null || Array.isArray(contenido.diseno)) throw new Error("Diseño no válido en el contenido");
+    disenoPanel = contenido.diseno;
+  }
+  if (contenido.menu !== undefined) menuPanelCrudo = contenido.menu; // se valida cuando se conocen las páginas
+  if (contenido.paginas !== undefined) paginasPanelCrudo = contenido.paginas;
   console.log(`· Contenido del back-office: ${aplicados} textos y ${Object.keys(medios).length} archivos`);
+}
+
+// ----- Analítica y verificación -----
+// Solo identificadores con formato fijo (los mismos que comprueba el panel: ContentBlock::FORMATOS).
+// El código de cada herramienta lo pone js/cookies.js, y solo con el consentimiento del visitante.
+const FORMATOS_ANALITICA = {
+  ga4: /^G-[A-Z0-9]{4,15}$/,
+  searchConsole: /^[A-Za-z0-9_-]{20,80}$/,
+  clarity: /^[a-z0-9]{6,20}$/,
+  metaPixel: /^[0-9]{10,20}$/,
+  resenas: /^[A-Za-z0-9_-]{20,300}$/, // Place ID de la ficha de Google (botones de reseñas; no es analítica ni usa cookies)
+};
+// Las que no ponen cookies ni scripts: no entran en el aviso de cookies
+const SIN_COOKIES = new Set(["searchConsole", "resenas"]);
+const ANALITICA = {};
+for (const [nombre, formato] of Object.entries(FORMATOS_ANALITICA)) {
+  // El panel manda; si allí está vacío, el respaldo de src/config.js
+  const valor = String(analiticaPanel[nombre] ?? config.analitica?.[nombre] ?? "").trim();
+  if (valor && !formato.test(valor)) throw new Error(`Identificador no válido en «analitica.${nombre}»: ${valor}`);
+  // Con contenido del panel, cada herramienta tiene su interruptor (ajustes.<nombre>), desactivado de serie:
+  // sin «true» explícito no se usa. Sin panel (compilación local) basta con el identificador de src/config.js.
+  const activada = RUTA_CONTENIDO ? ajustesPanel[nombre] === true : true;
+  if (activada && valor) ANALITICA[nombre] = valor;
+  else if (RUTA_CONTENIDO && activada) console.warn(`! «${nombre}» está activado en el panel pero no tiene identificador: no se usa.`);
+}
+for (const nombre of Object.keys(analiticaPanel)) {
+  if (!(nombre in FORMATOS_ANALITICA)) console.warn(`! El panel trae «analitica.${nombre}», que la web no usa: se ignora.`);
+}
+// Grupos que usan los textos legales (atributo data-herramienta): cada herramienta por su nombre y además…
+const HERRAMIENTAS_ACTIVAS = new Set(Object.keys(ANALITICA).filter((n) => !SIN_COOKIES.has(n)));
+const GRUPOS_HERRAMIENTAS = {
+  resenas: () => Boolean(ANALITICA.resenas),
+  analitica: () => HERRAMIENTAS_ACTIVAS.has("ga4") || HERRAMIENTAS_ACTIVAS.has("clarity"),
+  publicidad: () => HERRAMIENTAS_ACTIVAS.has("metaPixel"),
+  terceros: () => HERRAMIENTAS_ACTIVAS.size > 0, // alguna cookie que necesita consentimiento
+  ninguna: () => HERRAMIENTAS_ACTIVAS.size === 0,
+};
+if (Object.keys(ANALITICA).length) console.log(`· Analítica: ${Object.keys(ANALITICA).join(", ")}`);
+
+/**
+ * Plantillas y textos legales: quita lo que depende de herramientas que no están activas.
+ *   <tr data-herramienta="ga4">…</tr>   <div class="…" data-herramienta="resenas">…</div>
+ * Si está activa, se queda la etiqueta (con sus otros atributos) sin data-herramienta.
+ * Sin otra etiqueta igual dentro (la búsqueda acaba en el primer cierre).
+ */
+function filtrarHerramientas(html, origen) {
+  return html.replace(/<(\w+)([^>]*?) data-herramienta="(\w+)"([^>]*)>([\s\S]*?)<\/\1>/g, (todo, etiqueta, antes, grupo, despues, dentro) => {
+    const activa = grupo in GRUPOS_HERRAMIENTAS ? GRUPOS_HERRAMIENTAS[grupo]() : grupo in FORMATOS_ANALITICA ? HERRAMIENTAS_ACTIVAS.has(grupo) : undefined;
+    if (activa === undefined) throw new Error(`${origen}: data-herramienta="${grupo}" desconocido`);
+    return activa ? `<${etiqueta}${antes}${despues}>${dentro}</${etiqueta}>` : "";
+  });
+}
+
+// Enlaces oficiales de Google a la ficha (el Place ID ya está comprobado: solo letras, números, _ y -)
+const urlResenas = (accion) => (ANALITICA.resenas ? `https://search.google.com/local/${accion}?placeid=${ANALITICA.resenas}` : "");
+
+// ----- Diseño (colores y tipografías) -----
+// Variables CSS que usan Tailwind y src/estilos.css. Sin diseño en el panel: la paleta original.
+// Con diseño del panel: tema + colores de marca + fuentes. Colores, temas y fuentes se validan contra
+// sus listas (tema.js y fuentes.js): cualquier otra cosa detiene la publicación (acaban dentro de un <style>).
+const CLAVES_DISENO = ["tema", ...tema.BASES, "fuenteTitulos", "fuenteTexto", "parallax", "columnas"];
+for (const [clave, valor] of Object.entries(disenoPanel)) {
+  if (!CLAVES_DISENO.includes(clave)) { console.warn(`! El panel trae «diseno.${clave}», que la web no usa: se ignora.`); continue; }
+  if (typeof valor !== "string") throw new Error(`Valor no válido en «diseno.${clave}»`);
+}
+// Maquetación: parallax (desactivado de serie) y columnas de las tarjetas de las páginas propias (3 de serie)
+const PARALLAX = (disenoPanel.parallax || "desactivado") === "activado";
+if (!["desactivado", "activado"].includes(disenoPanel.parallax || "desactivado")) throw new Error(`Valor no válido en «diseno.parallax»: ${disenoPanel.parallax}`);
+const COLUMNAS = disenoPanel.columnas || "3";
+if (!["1", "2", "3"].includes(COLUMNAS)) throw new Error(`Valor no válido en «diseno.columnas»: ${COLUMNAS} (1, 2 o 3)`);
+const DISENO = tema.calcularTema(disenoPanel); // lanza «Color no válido» / «Tema desconocido»
+if (DISENO.errores.length) {
+  throw new Error("Falta contraste en el diseño (el texto no se leería bien): " +
+    DISENO.errores.map((e) => `${e.pareja} ${e.ratio}:1 (mínimo ${e.minimo}:1)`).join("; "));
+}
+for (const a of DISENO.avisos) console.warn(`! Contraste bajo en ${a.pareja}: ${a.ratio}:1 (recomendado ${a.minimo}:1)`);
+const TONOS = DISENO.tonos;
+const FUENTE_TITULOS = fuentes.fuenteTitulos(disenoPanel.fuenteTitulos || "anton");
+const FUENTE_TEXTO = fuentes.fuenteTexto(disenoPanel.fuenteTexto || "inter");
+// Color de la barra del navegador (móvil) y del manifiesto: el fondo oscuro del diseño
+const COLOR_TEMA = Object.keys(disenoPanel).length ? TONOS["light-inverse-surface"] : config.colorTema;
+if (Object.keys(disenoPanel).length) console.log(`· Diseño: tema ${disenoPanel.tema || "kraken"}, ${FUENTE_TITULOS.nombre} + ${FUENTE_TEXTO.nombre}`);
+const VARIABLES_FUENTES = {
+  "f-titulos": FUENTE_TITULOS.pila,
+  "f-texto": FUENTE_TEXTO.pila,
+  "f-titulos-peso": String(FUENTE_TITULOS.pesoTitulos),
+};
+// Variables de color y tipografía + @font-face de las dos fuentes elegidas (rutas relativas a la página)
+const bloqueTema = (raiz) =>
+  `<style id="tema">${tema.cssVariables(TONOS, VARIABLES_FUENTES)}\n${fuentes.fontFaces(FUENTE_TITULOS.id, FUENTE_TEXTO.id, raiz)}</style>`;
+// Precarga de la fuente de los títulos (se ve nada más entrar)
+const precargaTitulos = (raiz) =>
+  `<link rel="preload" href="${raiz}fuentes/${fuentes.archivoPrecarga(FUENTE_TITULOS.id).archivo}" as="font" type="font/woff2" crossorigin>`;
+
+/** Para el <head>: verificación de Search Console y los identificadores que lee js/cookies.js */
+function bloqueAnalitica() {
+  const lineas = [];
+  if (ANALITICA.searchConsole) lineas.push(`<meta name="google-site-verification" content="${ANALITICA.searchConsole}">`);
+  const paraScripts = Object.fromEntries(Object.entries(ANALITICA).filter(([n]) => !SIN_COOKIES.has(n)));
+  if (Object.keys(paraScripts).length) lineas.push(`<script id="analitica" type="application/json">${JSON.stringify(paraScripts)}</script>`);
+  return lineas;
 }
 
 /** Texto listo para meterlo en el HTML (escapado si llegó del panel como texto simple) */
@@ -229,11 +353,16 @@ b.querySelector("[data-aviso-cerrar]").addEventListener("click",function(){s(A);
 
 function bloqueSeo(lang, id) {
   const pagina = config.paginas[id];
-  const t = textos[lang];
+  // Páginas propias: su título y su descripción (si no tiene, la de la web)
+  const t = pagina.propia
+    ? { ...textos[lang], "meta.title": textoPaginaCrudo(pagina.propia.id, lang, "titulo"),
+      "meta.desc": textoPaginaCrudo(pagina.propia.id, lang, "descripcion") || textos[lang]["meta.desc"] }
+    : textos[lang];
   const comunes = [
-    `<meta name="theme-color" content="${config.colorTema}">`,
+    `<meta name="theme-color" content="${COLOR_TEMA}">`,
     ...IDIOMAS.map((l) => `<link rel="alternate" hreflang="${l}" href="${urlAbsoluta(l, id)}">`),
     `<link rel="alternate" hreflang="x-default" href="${urlAbsoluta(PRINCIPAL, id)}">`,
+    ...bloqueAnalitica(),
   ];
   if (!pagina.indexable) return ['<meta name="robots" content="noindex, follow">', ...comunes].join("\n  ");
   const imagen = config.dominio + urlMedio("media.og", "og", "/img/og-imagen.png");
@@ -362,6 +491,74 @@ if (!fs.existsSync(path.join(RAIZ, "css", "estilos.css"))) {
 const FORMULARIO_ACTIVO = ajustesPanel.formulario ?? config.formularioContacto !== false;
 const CAPTCHA_ACTIVO = ajustesPanel.captcha ?? config.captcha !== false;
 
+// ----- Navegación (cabecera y pie compartidos) -----
+// En la portada las anclas van solas (#fichaje); en las demás páginas, a index.html#fichaje
+// Menú: el del panel (validado contra las páginas propias) o el original
+// ----- Páginas propias (Diseño › Diseño de página) -----
+// Se registran en config.paginas como «pagina-<id>»: así tienen selector de idioma, canonical, hreflang y sitemap.
+const PAGINAS = paginasPanelCrudo !== undefined ? paginas.validarPaginas(paginasPanelCrudo, IDIOMAS) : [];
+const IDS_PAGINAS = new Set(PAGINAS.map((p) => p.id));
+for (const p of PAGINAS) {
+  for (const l of IDIOMAS) if (!textoPaginaCrudo(p.id, l, "titulo").trim()) throw new Error(`La página ${p.id} no tiene título (${l})`);
+  config.paginas[`pagina-${p.id}`] = {
+    plantilla: "pagina.html", indexable: true, propia: p,
+    archivos: Object.fromEntries(IDIOMAS.map((l) => [l, `${p.rutas[l]}.html`])),
+  };
+}
+if (PAGINAS.length) console.log(`· Páginas propias: ${PAGINAS.map((p) => p.rutas[PRINCIPAL]).join(", ")}`);
+
+/** Texto de una página propia tal como llegó del panel (sin escapar) */
+function textoPaginaCrudo(id, lang, clave) {
+  return textosPaginas[lang][`pagina.${id}.${clave}`]?.valor ?? "";
+}
+
+/** <main> de una página propia en un idioma: textos escapados o filtrados, enlaces validados */
+function contenidoPaginaPropia(p, lang) {
+  const k = (clave) => `pagina.${p.id}.${clave}`;
+  return paginas.htmlPagina(p, {
+    columnas: COLUMNAS,
+    texto: (clave) => {
+      const v = textosPaginas[lang][k(clave)];
+      if (!v || !v.valor.trim()) return "";
+      return v.html ? limpiarHtml(v.valor) : escaparHtml(v.valor);
+    },
+    medio: (clave) => urlMedio(k(clave), null, null),
+    enlace: (clave) => {
+      const v = textoPaginaCrudo(p.id, lang, clave).trim();
+      if (!v) return null;
+      paginas.validarEnlace(v, IDS_PAGINAS);
+      if (v.startsWith("pagina:")) return rutaRelativa(lang, lang, `pagina-${v.slice(7)}`);
+      if (v.startsWith("#")) return `index.html${v}`;
+      return v;
+    },
+  });
+}
+const MENU = menuPanelCrudo !== undefined ? paginas.validarMenu(menuPanelCrudo, IDS_PAGINAS, IDIOMAS) : null;
+// Menú del móvil: solo si hay algo más que el menú de siempre (así, sin configuración, la web no cambia)
+const MENU_MOVIL = MENU !== null || IDS_PAGINAS.size > 0;
+
+function variablesNavegacion(lang, id) {
+  const enPortada = id === "index";
+  const enlaces = paginas.enlacesMenu(MENU || paginas.MENU_ORIGINAL, {
+    lang, enPortada,
+    texto: (clave) => textoHtml(lang, clave),
+    rutaPagina: (idPagina) => rutaRelativa(lang, lang, `pagina-${idPagina}`),
+  });
+  const aria = sinEtiquetas(textos[lang]["nav.aria"]);
+  const movil = MENU_MOVIL
+    ? paginas.htmlMenuMovil(enlaces, { abrir: sinEtiquetas(textos[lang]["nav.menu"]), cerrar: sinEtiquetas(textos[lang]["nav.cerrarMenu"]), aria })
+    : { boton: "", panel: "" };
+  return {
+    enlaceInicio: enPortada ? "#inicio" : config.paginas.index.archivos[lang],
+    anclas: enPortada ? "" : "index.html",
+    menu: paginas.htmlMenuEscritorio(enlaces, aria),
+    menuMovilBoton: movil.boton,
+    menuMovilPanel: movil.panel,
+    scriptMenu: MENU_MOVIL ? `\n  <script src="${subir(lang)}js/menu.js" defer></script>` : "",
+    claseHtml: PARALLAX ? ' class="parallax"' : "",
+  };
+}
+
 function variablesFormulario(lang) {
   if (FORMULARIO_ACTIVO) {
     return {
@@ -387,14 +584,20 @@ for (const entrada of fs.readdirSync(DIST)) fs.rmSync(path.join(DIST, entrada), 
 let generadas = 0;
 
 for (const [id, pagina] of Object.entries(config.paginas)) {
-  const plantilla = fs.readFileSync(path.join(SRC, "plantillas", pagina.plantilla), "utf8");
+  // Lo que depende de una herramienta desactivada (p. ej. los botones de reseñas) se quita antes de rellenar
+  // {{parte:cabecera}} y {{parte:pie}}: piezas compartidas por la portada y las páginas propias
+  const plantilla = filtrarHerramientas(
+    paginas.incluirPartes(fs.readFileSync(path.join(SRC, "plantillas", pagina.plantilla), "utf8"), path.join(SRC, "plantillas", "partes")),
+    pagina.plantilla);
   for (const lang of IDIOMAS) {
     const contenido = pagina.contenido
-      ? fs.readFileSync(path.join(SRC, "legal", lang, pagina.contenido), "utf8").replace(/\s+$/, "")
+      ? filtrarHerramientas(fs.readFileSync(path.join(SRC, "legal", lang, pagina.contenido), "utf8").replace(/\s+$/, ""), `legal/${lang}/${pagina.contenido}`)
       : "";
     const variables = {
       lang,
       raiz: subir(lang),
+      tema: bloqueTema(subir(lang)),
+      precargaTitulos: precargaTitulos(subir(lang)),
       selectorIdioma: selectorIdioma(lang, id),
       avisoIdioma: avisoIdioma(lang, id),
       seo: bloqueSeo(lang, id),
@@ -407,7 +610,16 @@ for (const [id, pagina] of Object.entries(config.paginas)) {
       logo64: escaparAttr(urlMedio("media.logo", "64", `${subir(lang)}img/logo-64.png`)),
       logo192: escaparAttr(urlMedio("media.logo", "192", `${subir(lang)}img/logo-192.png`)),
       videoPromo: bloqueVideo(lang),
+      urlResenas: escaparAttr(urlResenas("reviews")),
+      urlEscribirResena: escaparAttr(urlResenas("writereview")),
+      ...variablesNavegacion(lang, id),
       ...variablesFormulario(lang),
+      // Páginas propias: su título, su descripción y su contenido (sustituyen a los de la web)
+      ...(pagina.propia ? {
+        titulo: escaparHtml(textoPaginaCrudo(pagina.propia.id, lang, "titulo")),
+        descripcion: escaparHtml(textoPaginaCrudo(pagina.propia.id, lang, "descripcion") || sinEtiquetas(textos[lang]["meta.desc"])),
+        contenidoPagina: contenidoPaginaPropia(pagina.propia, lang),
+      } : {}),
     };
     const origen = `${pagina.plantilla}${pagina.contenido ? " + legal/" + lang + "/" + pagina.contenido : ""}`;
     const html = rellenar(plantilla, lang, variables, origen);
@@ -420,6 +632,7 @@ for (const [id, pagina] of Object.entries(config.paginas)) {
 
 // Recursos estáticos
 for (const dir of ["css", "js", "fuentes", "img", "video"]) fs.cpSync(path.join(RAIZ, dir), path.join(DIST, dir), { recursive: true });
+if (!MENU_MOVIL) fs.rmSync(path.join(DIST, "js", "menu.js"), { force: true }); // sin menú móvil no se usa
 // Parte de servidor (formulario en PHP y .htaccess): sin claves, que van en el .env del VPS
 fs.cpSync(path.join(RAIZ, "servidor"), DIST, { recursive: true });
 // Ajustes para el servidor (contacto.php). Archivo oculto: Nginx no sirve los que empiezan por punto
@@ -436,7 +649,7 @@ fs.writeFileSync(path.join(DIST, "site.webmanifest"), JSON.stringify({
   start_url: "./",
   display: "browser",
   background_color: "#ffffff",
-  theme_color: config.colorTema,
+  theme_color: COLOR_TEMA,
   icons: [
     { src: "img/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
     { src: "img/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },

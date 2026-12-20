@@ -32,6 +32,8 @@ module.exports = {
   "nav.contacto": "Contacto",
   "nav.cta": "Solicitar demo",
   "nav.contratar": "Contratar",
+  "nav.menu": "Abrir el menú",
+  "nav.cerrarMenu": "Cerrar el menú",
 
   // ----- Portada -----
   "hero.logoAlt": "Logotipo de Kraken Components",
@@ -326,6 +328,8 @@ module.exports = {
   "cta.lead": "Te enseñamos Kraken Components con los datos de tu empresa: terminal de fichaje, calendarios por turnos, obras y presupuestos.",
   "cta.btnContact": "Solicitar una demo",
   "cta.btnDemo": "Volver a la demo interactiva",
+  "resenas.ver": "Ver nuestras reseñas en Google",
+  "resenas.escribir": "Escribir una reseña",
 
   // ----- Contacto -----
   "contact.label": "Contacto",

@@ -1,0 +1,28 @@
+  <!-- ===== Navegación ===== -->
+  <header class="sticky top-0 z-40 bg-light-surface-container-lowest/95 backdrop-blur border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-4 sm:px-page-margin h-16 flex items-center justify-between gap-2 sm:gap-gutter-md">
+      <div class="flex items-center gap-2 sm:gap-gutter-md">
+        <a href="{{enlaceInicio}}" class="flex items-center gap-gutter-sm rounded" aria-label="{{attr:nav.home}}">
+          <img src="{{logo64}}" width="32" height="32" alt="" class="w-8 h-8 shrink-0 max-[359px]:hidden">
+          <span class="font-display text-[18px] sm:text-[22px] leading-none tracking-wide text-light-on-surface whitespace-nowrap">Kraken <span class="text-light-primary">Components</span></span>
+        </a>
+        <!-- Con el menú completo (desde 1024 px) la versión no cabe -->
+        <span class="hidden sm:inline-flex lg:hidden items-center px-gutter-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">v4.3</span>
+      </div>
+
+      {{menu}}
+
+      <div class="flex items-center gap-1.5 sm:gap-gutter-sm">
+      {{menuMovilBoton}}{{selectorIdioma}}
+      <!-- En móvil solo se ve el icono; el texto sigue disponible para lectores de pantalla -->
+      <!-- Contratar: en la app (portal de suscripciones). Solo donde cabe (768–1023 px y desde 1280 px); siempre está en la portada -->
+      <a href="{{urlContratar}}" data-cta="contratar" class="hidden md:inline-flex lg:hidden xl:inline-flex shrink-0 items-center justify-center px-gutter-md py-2 rounded-full border border-light-primary text-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change ease-state-change">
+        <span class="font-label text-label-lg whitespace-nowrap">{{nav.contratar}}</span>
+      </a>
+      <a href="{{anclas}}#contacto" data-tipo="demo" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm p-2.5 sm:px-gutter-md sm:py-2 rounded-full bg-light-primary text-light-on-primary hover:bg-light-inverse-surface transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+        <span class="sr-only sm:not-sr-only font-label text-label-lg whitespace-nowrap">{{nav.cta}}</span>
+      </a>
+      </div>
+    </div>
+  {{menuMovilPanel}}</header>

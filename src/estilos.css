@@ -10,14 +10,11 @@
 /* ===== Tipografías servidas desde el propio servidor =====
    Sin peticiones a Google: el navegador no envía la IP del
    visitante a terceros y la página carga más rápido.
-   Anton e Inter: licencia SIL OFL 1.1 (fuentes/OFL-*.txt).
+   Tipografías de títulos y texto: las elige el panel de diseño y build.js
+   genera sus @font-face en cada página (catálogo: herramientas/fuentes.js,
+   licencias SIL OFL 1.1 en fuentes/OFL-*.txt).
    Material Symbols: subconjunto con solo los iconos usados
    (licencia Apache 2.0). */
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fuentes/inter-400.woff") format("woff"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fuentes/inter-500.woff") format("woff"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fuentes/inter-600.woff") format("woff"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fuentes/inter-700.woff") format("woff"); }
-@font-face { font-family: "Anton"; font-style: normal; font-weight: 400; font-display: swap; src: local("Anton"), local("Anton Regular"), local("Anton-Regular"), url("../fuentes/anton-400.woff2") format("woff2"); }
 @font-face { font-family: "Material Symbols Outlined"; font-style: normal; font-weight: 400; font-display: block; src: url("../fuentes/material-symbols-outlined.woff2") format("woff2"); }
 
 @tailwind base;
@@ -25,19 +22,20 @@
 @tailwind utilities;
 
 @layer base {
-  /* Variables de la marca que usa src/cookies.css (mismos valores que la web de referencia) */
+  /* Variables de la marca que usa src/cookies.css. Sus valores salen de las variables --c-* que
+     build.js genera con el diseño publicado (paleta original: herramientas/tema.js) */
   :root {
-    --bg: #f5f7f9;
-    --surface: #ffffff;
-    --text: #0d1b26;
-    --muted: #4f5f6b;
-    --border: #e1e7ec;
-    --accent: #00a3a3;
-    --accent-strong: #007f80;
-    --accent-soft: #e2f6f6;
-    --glow: #2ee6d6;
+    --bg: rgb(var(--c-bg));
+    --surface: rgb(var(--c-surface));
+    --text: rgb(var(--c-text));
+    --muted: rgb(var(--c-muted));
+    --border: rgb(var(--c-border));
+    --accent: rgb(var(--c-accent));
+    --accent-strong: rgb(var(--c-accent-strong));
+    --accent-soft: rgb(var(--c-accent-soft));
+    --glow: rgb(var(--c-glow));
     --radius: 18px;
-    --display: "Anton", "Arial Narrow", Impact, sans-serif;
+    --display: var(--f-titulos);
   }
   html { scroll-behavior: smooth; scroll-padding-top: 80px; }
   @media (prefers-reduced-motion: reduce) {
@@ -128,3 +126,31 @@
   .section-title { @apply font-display text-display-md-mobile md:text-display-md; }
   .legal__date { @apply text-body-sm text-light-on-surface-variant; }
 }
+
+/* ===== Parallax (Diseño › Diseño de página) =====
+   Solo con la clase .parallax en <html> (la pone build.js si se activa en el panel), en navegadores con
+   animaciones ligadas al scroll y si el visitante no ha pedido «reducir movimiento». Si no, no hay ninguna
+   regla: ni transformaciones de scroll ni fondos fijos, y la maquetación es la misma. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes kraken-parallax {
+      from { transform: translateY(-6%) scale(1.12); }
+      to { transform: translateY(6%) scale(1.12); }
+    }
+    @keyframes kraken-parallax-suave {
+      from { transform: translateY(-12px); }
+      to { transform: translateY(12px); }
+    }
+    .parallax #video-promo,
+    .parallax #video-externo img,
+    .parallax [data-parallax] {
+      animation: kraken-parallax linear both;
+      animation-timeline: view();
+    }
+    .parallax #inicio img {
+      animation: kraken-parallax-suave linear both;
+      animation-timeline: view();
+    }
+  }
+}
+/* ===== Fin parallax */

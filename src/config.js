@@ -29,6 +29,19 @@ module.exports = {
   formularioContacto: false,
   captcha: true,
 
+  // Analítica y verificación: valores de RESPALDO. Mandan los del back-office («Analítica y verificación»).
+  // Con el panel, cada herramienta tiene además un interruptor (desactivado de serie) y solo se usa si está activado.
+  // Sin panel (compilación local), basta con el identificador. Solo identificadores: build.js comprueba su formato.
+  // GA4 y Clarity solo se cargan si el visitante acepta las cookies analíticas; Meta Pixel, las de publicidad.
+  // La política de cookies y la de privacidad solo mencionan las herramientas activas.
+  analitica: {
+    ga4: "",           // G-XXXXXXXXXX
+    searchConsole: "", // valor de content="…" de la etiqueta google-site-verification
+    clarity: "",       // Project ID de Microsoft Clarity
+    metaPixel: "",     // ID del píxel de Meta (solo cifras)
+    resenas: "",       // Place ID de la ficha de Google: botones «Ver reseñas» y «Escribir una reseña» (sin cookies)
+  },
+
   idiomas: {
     es: { nombre: "Español", locale: "es_ES" },
     fr: { nombre: "Français", locale: "fr_FR" },
