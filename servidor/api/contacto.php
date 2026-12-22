@@ -45,7 +45,24 @@ function leerEnv(string $ruta): array
 // (dist/api/contacto.php → la carpeta que contiene la raíz pública).
 $rutaEnv = getenv('KRAKEN_ENV') ?: dirname(__DIR__, 2) . '/.env';
 $env = leerEnv($rutaEnv);
-$cfg = fn(string $k, string $def = ''): string => (string) ($env[$k] ?? getenv($k) ?: $def);
+$leer = fn(string $k): string => (string) ($env[$k] ?? getenv($k) ?: '');
+// El .env del servidor puede usar los nombres de Laravel (MAIL_HOST, MAIL_USERNAME…), los mismos que el panel:
+// si falta la variable SMTP_*, se usa su equivalente. MAIL_TO, si falta, es el buzón remitente.
+$alias = [
+    'SMTP_HOST' => 'MAIL_HOST', 'SMTP_PORT' => 'MAIL_PORT', 'SMTP_USER' => 'MAIL_USERNAME', 'SMTP_PASS' => 'MAIL_PASSWORD',
+    'MAIL_FROM' => 'MAIL_FROM_ADDRESS', 'MAIL_TO' => 'MAIL_FROM_ADDRESS',
+];
+$cfg = function (string $k, string $def = '') use ($leer, $alias): string {
+    $v = $leer($k);
+    if ($v === '' && isset($alias[$k])) $v = $leer($alias[$k]);
+    // SMTP_SECURE a partir de MAIL_ENCRYPTION (ssl/tls) o MAIL_SCHEME (smtps = ssl, smtp = tls)
+    if ($v === '' && $k === 'SMTP_SECURE') {
+        $cifrado = strtolower($leer('MAIL_ENCRYPTION'));
+        $esquema = strtolower($leer('MAIL_SCHEME'));
+        $v = in_array($cifrado, ['ssl', 'tls'], true) ? $cifrado : ($esquema === 'smtps' ? 'ssl' : ($esquema === 'smtp' ? 'tls' : ''));
+    }
+    return $v !== '' ? $v : $def;
+};
 
 // Interruptores publicados desde el back-office (build.js escribe api/.ajustes.json, que Nginx no sirve).
 // Si el archivo falta o está dañado: formulario activo y CON hCaptcha (lo más seguro).
