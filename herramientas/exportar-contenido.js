@@ -16,14 +16,19 @@ const raiz = path.join(__dirname, "..");
 const config = require(path.join(raiz, "src/config.js"));
 const idiomas = Object.keys(config.idiomas);
 const textos = Object.fromEntries(idiomas.map((l) => [l, require(path.join(raiz, `src/textos/${l}.js`))]));
-const plantilla = fs.readFileSync(path.join(raiz, "src/plantillas/index.html"), "utf8").split("\n");
+// Con la cabecera y el pie ya incluidos ({{parte:…}}), como los ve build.js
+const { incluirPartes } = require("./paginas.js");
+const plantilla = incluirPartes(
+  fs.readFileSync(path.join(raiz, "src/plantillas/index.html"), "utf8"),
+  path.join(raiz, "src/plantillas/partes"),
+).split("\n");
 
 // Secciones de la portada, en el orden de la página. «id» es el id de la <section> en la plantilla.
 const SECCIONES = [
   { slug: "seo", nombre: "SEO y títulos de página", ancla: null },
   { slug: "cabecera", nombre: "Cabecera y navegación", ancla: null },
   { slug: "portada", nombre: "Portada", ancla: "inicio", id: "inicio" },
-  { slug: "video", nombre: "Vídeo promocional", ancla: null, marca: "video-promo" },
+  { slug: "video", nombre: "Vídeo promocional", ancla: null, marca: "{{videoPromo}}" },
   { slug: "fichaje", nombre: "Fichaje", ancla: "fichaje", id: "fichaje" },
   { slug: "planificacion", nombre: "Planificación", ancla: "planificacion", id: "planificacion" },
   { slug: "programa", nombre: "Control y vacaciones", ancla: "programa", id: "programa" },

@@ -123,6 +123,41 @@ if ($nombre === '' || $mensaje === '' || $acepta === '' || !filter_var($email, F
     responder(422, false, 'invalid');
 }
 
+// ----- Configuración de la demo (solo con «Solicitar demo») -----
+// Claves fijas → texto para el correo. Lo que no esté en la lista se descarta.
+$demo = [];
+if ($tipo === 'Solicitar demo') {
+    $opciones = [
+        'demo_plan' => ['Plan', ['plancton' => 'Plancton', 'tiburon' => 'Tiburón', 'kraken' => 'Kraken']],
+        'demo_fichaje' => ['Tipo de fichaje', ['auto' => 'Automático', 'pin' => 'PIN (código de 4 dígitos)', 'barcode' => 'Código de barras', 'qr' => 'Código QR']],
+        'demo_planificacion' => ['Planificación', ['tasks' => 'Tareas', 'shifts' => 'Turnos']],
+        'demo_trabajos' => ['Nombre de los trabajos', ['proyecto' => 'Proyecto', 'obra' => 'Obra', 'libre' => 'Texto libre']],
+        'demo_idiomas' => ['Idiomas', ['es-fr' => 'Español y francés', 'es' => 'Solo español', 'fr' => 'Solo francés']],
+    ];
+    $elegido = [];
+    foreach ($opciones as $clave => [, $validas]) {
+        $v = $campo($clave, 20);
+        $elegido[$clave] = array_key_exists($v, $validas) ? $v : null;
+    }
+    // Lo que el plan no incluye (reparto de fábrica de la aplicación) se pide igualmente, pero marcado
+    $plan = $elegido['demo_plan'];
+    $noIncluido = [
+        'demo_fichaje' => $elegido['demo_fichaje'] === 'auto' && $plan === 'plancton',
+        'demo_planificacion' => $elegido['demo_planificacion'] === 'shifts' && $plan !== null && $plan !== 'kraken',
+    ];
+    foreach ($opciones as $clave => [$etiqueta, $validas]) {
+        if ($elegido[$clave] === null) continue;
+        $texto = $validas[$elegido[$clave]];
+        if ($clave === 'demo_trabajos' && $elegido[$clave] === 'libre') {
+            // Una palabra o dos (letras, espacios, apóstrofo y guion), como acepta la aplicación
+            $libre = $campo('demo_trabajos_libre', 30);
+            if ($libre !== '' && preg_match('/^\p{L}[\p{L}\p{M} \'’-]{0,29}$/u', $libre)) $texto .= ": «{$libre}»";
+        }
+        if (!empty($noIncluido[$clave])) $texto .= ' (no incluido en el plan elegido)';
+        $demo[$etiqueta] = $texto;
+    }
+}
+
 // ----- hCaptcha: se verifica aquí con la clave secreta (salvo que esté desactivado en el panel) -----
 if ($conCaptcha) {
     $token = $campo('h-captcha-response', 5000);
@@ -164,6 +199,7 @@ $cuerpo = implode("\n", array_filter([
     $telefono !== '' ? "Teléfono: $telefono" : null,
     $trabajadores !== '' ? "Número de trabajadores: $trabajadores" : null,
     "Idioma de la web: $idioma",
+    ...($demo ? ['', 'Configuración de la demo:', ...array_map(fn($k, $v) => "  $k: $v", array_keys($demo), $demo)] : []),
     '',
     'Mensaje:',
     $mensaje,
@@ -174,7 +210,7 @@ $cuerpo = implode("\n", array_filter([
 ], fn($l) => $l !== null));
 
 $destinatarios = array_values(array_filter(array_map('trim', explode(',', $cfg('MAIL_TO')))));
-$aviso = correoAviso(compact('tipo', 'nombre', 'empresa', 'email', 'telefono', 'trabajadores', 'mensaje', 'idioma', 'idiomaCorto', 'ip'), $sitioWeb, $asunto);
+$aviso = correoAviso(compact('tipo', 'nombre', 'empresa', 'email', 'telefono', 'trabajadores', 'mensaje', 'idioma', 'idiomaCorto', 'ip', 'demo'), $sitioWeb, $asunto);
 
 // 1) Aviso a Kraken: si falla, el visitante ve el error
 try {

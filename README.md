@@ -12,6 +12,11 @@ vacaciones, obras y facturación), basada en el diseño de `kraken_components_we
 - **Formulario de contacto** que se procesa en nuestro propio servidor (`api/contacto.php`): hCaptcha
   verificado en el servidor, campo trampa, tiempo mínimo, límite de envíos por IP y envío por SMTP.
   Las claves están en un `.env` fuera de la carpeta pública: nunca llegan al navegador ni a Git.
+  Con **«Solicitar demo»** se despliega «Configura tu demo» (plan Plancton/Tiburón/Kraken, tipo de fichaje,
+  planificación, nombre de los trabajos e idiomas); con otro tipo de consulta se oculta y no se envía. Lo que el plan
+  no incluye no se puede elegir (reparto de fábrica de la aplicación: fichaje automático desde Tiburón, turnos solo en
+  Kraken). El servidor solo acepta claves de una lista cerrada y añade la sección «Configuración de la demo» al correo
+  de aviso (si llega algo que el plan no incluye, lo marca).
 - **Aviso de cookies** (normas de la CNIL): aceptar, rechazar y configurar con el mismo peso, elección guardada 6 meses,
   enlace «Configurar cookies» en el pie y política de cookies. Google Analytics 4 y Microsoft Clarity solo se cargan si se aceptan las analíticas;
   Meta Pixel, si se acepta la publicidad. Sin ninguna herramienta configurada no sale el aviso (solo hay cookies necesarias).
@@ -127,6 +132,8 @@ sirven desde `/media/`. Sin `--contenido`, la web sale igual que siempre.
 
 Si añades o cambias claves de texto, vuelve a exportarlas para el panel:
 `node herramientas/exportar-contenido.js ../kraken-cms/database/seeders/data/contenido-inicial.json`.
+El exportador regenera el JSON entero (también la sección de cada clave): revisa el diff y conserva solo las claves
+nuevas si no quieres mover campos que ya existen en el panel.
 
 ### Diseño (colores y tipografías)
 

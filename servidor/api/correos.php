@@ -283,6 +283,15 @@ function correoAviso(array $d, string $sitio, string $asunto): array
         . '<h2 style="margin:0 0 6px;font-family:' . K_TITULAR . ';font-weight:400;font-size:24px;color:' . K_NOCHE . ';text-transform:uppercase;">Datos de contacto</h2>'
         . filasDatos($filas, K_SUAVE, K_TEXTO, '#e1e8eb')
         . '</td></tr>',
+    ];
+    // Configuración de la demo pedida (solo con «Solicitar demo»): valores ya validados en contacto.php
+    if (!empty($d['demo'])) {
+        $secciones[] = '<tr><td class="pad" style="padding:24px 40px 8px;">'
+            . '<h2 style="margin:0 0 6px;font-family:' . K_TITULAR . ';font-weight:400;font-size:24px;color:' . K_NOCHE . ';text-transform:uppercase;">Configuración de la demo</h2>'
+            . filasDatos(array_map(fn($k, $v) => [$k, h($v)], array_keys($d['demo']), $d['demo']), K_SUAVE, K_TEXTO, '#e1e8eb')
+            . '</td></tr>';
+    }
+    $secciones = [...$secciones,
         // Mensaje
         '<tr><td class="pad" style="padding:24px 40px 36px;">'
         . '<h2 style="margin:0 0 12px;font-family:' . K_TITULAR . ';font-weight:400;font-size:24px;color:' . K_NOCHE . ';text-transform:uppercase;">Mensaje</h2>'

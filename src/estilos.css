@@ -100,6 +100,9 @@
   .tipo input:checked + label { @apply bg-light-primary border-light-primary text-light-on-primary; }
   .tipo input:focus-visible + label { @apply outline outline-2 outline-offset-2 outline-kraken-teal; }
 
+  /* Configuración de la demo: «hidden» tiene que ganar al display:flex de las clases */
+  .demo-perfil[hidden], .campo[hidden] { display: none; }
+
   /* Ventana de importación desde Excel */
   .imp-dialogo::backdrop { background: rgba(6, 19, 28, 0.55); backdrop-filter: blur(4px); }
 

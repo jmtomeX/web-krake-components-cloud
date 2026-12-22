@@ -1183,6 +1183,53 @@
             </div>
           </fieldset>
 
+          <!-- Configuración de la demo: solo con «Solicitar demo» (js/formulario.js la muestra u oculta y la desactiva).
+               Los valores son claves fijas; el servidor las valida y las traduce en el correo. -->
+          <fieldset id="demoPerfil" class="demo-perfil flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+            <legend class="font-label text-label-md text-light-on-surface px-gutter-xs">{{form.demo.title}}</legend>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+              <label class="campo"><span>{{form.demo.plan}}</span>
+                <select class="input" name="demo_plan">
+                  <option value="plancton">{{form.demo.plan1}}</option>
+                  <option value="tiburon">{{form.demo.plan2}}</option>
+                  <option value="kraken" selected>{{form.demo.plan3}}</option>
+                </select>
+              </label>
+              <label class="campo"><span>{{form.demo.clock}}</span>
+                <select class="input" name="demo_fichaje">
+                  <option value="auto" selected>{{form.demo.clockAuto}}</option>
+                  <option value="pin">{{form.demo.clockPin}}</option>
+                  <option value="barcode">{{form.demo.clockBarcode}}</option>
+                  <option value="qr">{{form.demo.clockQr}}</option>
+                </select>
+              </label>
+              <label class="campo"><span>{{form.demo.planning}}</span>
+                <select class="input" name="demo_planificacion">
+                  <option value="tasks" selected>{{form.demo.planningTasks}}</option>
+                  <option value="shifts">{{form.demo.planningShifts}}</option>
+                </select>
+              </label>
+              <label class="campo"><span>{{form.demo.term}}</span>
+                <select class="input" name="demo_trabajos">
+                  <option value="proyecto">{{form.demo.termProject}}</option>
+                  <option value="obra" selected>{{form.demo.termWork}}</option>
+                  <option value="libre">{{form.demo.termCustom}}</option>
+                </select>
+              </label>
+              <label class="campo" id="demoTrabajosLibre" hidden><span>{{form.demo.termCustomName}}</span>
+                <input class="input" type="text" name="demo_trabajos_libre" maxlength="30" disabled placeholder="{{attr:form.demo.termCustomPh}}">
+              </label>
+              <label class="campo"><span>{{form.demo.languages}}</span>
+                <select class="input" name="demo_idiomas">
+                  <option value="es-fr" selected>{{form.demo.langBoth}}</option>
+                  <option value="es">{{form.demo.langEs}}</option>
+                  <option value="fr">{{form.demo.langFr}}</option>
+                </select>
+              </label>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant m-0">{{form.demo.help}}</p>
+          </fieldset>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             <label class="campo"><span>{{form.name}}</span>
               <input class="input" type="text" name="name" required maxlength="100" autocomplete="name">

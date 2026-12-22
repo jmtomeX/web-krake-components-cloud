@@ -28,11 +28,57 @@
     estadoEl.className = "form-estado " + tipo;
   }
 
+  /* ----- Configuración de la demo (solo con «Solicitar demo») -----
+     Lo que el plan no incluye no se puede elegir (mismo reparto de fábrica que la aplicación):
+     el fichaje automático es de Tiburón en adelante y los turnos, solo de Kraken.
+     El servidor vuelve a comprobarlo (api/contacto.php). */
+  const perfil = document.getElementById("demoPerfil");
+  const campoDemo = (nombre) => form.elements.namedItem(nombre);
+  const PERMITE = {
+    plancton: { auto: false, turnos: false },
+    tiburon: { auto: true, turnos: false },
+    kraken: { auto: true, turnos: true },
+  };
+
+  /** Si la opción elegida queda desactivada, pasa a la primera que esté disponible. */
+  function desactivarOpcion(select, valor, desactivar) {
+    const opcion = [...select.options].find((o) => o.value === valor);
+    if (!opcion) return;
+    opcion.disabled = desactivar;
+    if (desactivar && select.value === valor) {
+      select.value = [...select.options].find((o) => !o.disabled)?.value ?? "";
+    }
+  }
+
+  function actualizarDemo() {
+    if (!perfil) return;
+    const esDemo = radiosTipo.find((r) => r.checked)?.dataset.clave === "demo";
+    // Oculto y desactivado: así no se envía con otro tipo de consulta
+    perfil.hidden = !esDemo;
+    perfil.disabled = !esDemo;
+
+    const permite = PERMITE[campoDemo("demo_plan").value] ?? PERMITE.kraken;
+    desactivarOpcion(campoDemo("demo_fichaje"), "auto", !permite.auto);
+    desactivarOpcion(campoDemo("demo_planificacion"), "shifts", !permite.turnos);
+
+    // «Texto libre»: se pide la palabra con la que llamáis a los trabajos
+    const libre = campoDemo("demo_trabajos").value === "libre";
+    const cajaLibre = document.getElementById("demoTrabajosLibre");
+    cajaLibre.hidden = !libre;
+    campoDemo("demo_trabajos_libre").disabled = !libre;
+    campoDemo("demo_trabajos_libre").required = libre && esDemo;
+  }
+
+  radiosTipo.forEach((r) => r.addEventListener("change", actualizarDemo));
+  perfil?.addEventListener("change", actualizarDemo);
+  actualizarDemo();
+
   // Los enlaces con data-tipo («Solicitar demo»…) marcan el tipo de consulta
   document.querySelectorAll("a[data-tipo]").forEach((enlace) => {
     enlace.addEventListener("click", () => {
       const radio = radiosTipo.find((r) => r.dataset.clave === enlace.dataset.tipo);
       if (radio) radio.checked = true;
+      actualizarDemo();
       window.Consentimiento?.evento("clic_cta", { tipo_mensaje: enlace.dataset.tipo });
     });
   });
@@ -77,6 +123,7 @@
         // Estadística: contacto enviado (solo llega a Analytics si se aceptaron las cookies)
         window.Consentimiento?.evento("generate_lead", { tipo_mensaje: datos.tipo, idioma });
         form.reset();
+        actualizarDemo(); // vuelve a la configuración de demo por defecto
       } else {
         // Mensaje según lo que responda el servidor (captcha, demasiados envíos, datos no válidos…)
         const porCodigo = { captcha: "msg.captcha", rate: "msg.rate", invalid: "msg.invalid" };
