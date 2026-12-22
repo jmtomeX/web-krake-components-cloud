@@ -32,9 +32,14 @@ function leerEnv(string $ruta): array
         $linea = trim($linea);
         if ($linea === '' || str_starts_with($linea, '#') || !str_contains($linea, '=')) continue;
         [$clave, $valor] = array_map('trim', explode('=', $linea, 2));
+        $literal = false;
         if (strlen($valor) >= 2 && ($valor[0] === '"' || $valor[0] === "'") && $valor[-1] === $valor[0]) {
+            $literal = $valor[0] === "'"; // entre comillas simples no se sustituye nada (como en Laravel)
             $valor = substr($valor, 1, -1);
         }
+        // Referencias al estilo Laravel («${APP_NAME}»): se sustituyen por la variable ya leída o, si no existe, por
+        // nada (así se usa el valor por defecto y no sale «${APP_NAME}» como remitente)
+        if (!$literal) $valor = preg_replace_callback('/\$\{([A-Z0-9_]+)\}/', fn($m) => $vars[$m[1]] ?? (getenv($m[1]) ?: ''), $valor) ?? $valor;
         $vars[$clave] = $valor;
     }
     return $vars;
@@ -280,7 +285,7 @@ function enviarSmtp(callable $cfg, array $para, string $responderA, string $nomb
     }
     $usuario = $cfg('SMTP_USER');
     $de = $cfg('MAIL_FROM', $usuario);
-    $deNombre = $cfg('MAIL_FROM_NAME', 'Web Kraken Components');
+    $deNombre = $cfg('MAIL_FROM_NAME', 'Kraken Components');
     if (!$para) throw new RuntimeException('Sin destinatarios');
 
     $contexto = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'SNI_enabled' => true, 'peer_name' => $host]]);
