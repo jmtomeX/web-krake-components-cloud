@@ -60,7 +60,7 @@ Mientras editas estilos puedes dejar `npm run dev` abierto (recompila el CSS al 
 | Clave de sitio de hCaptcha (pública; cuenta gratis en <https://dashboard.hcaptcha.com>) | `src/config.js` → `hcaptchaSitekey` |
 | Claves secretas: hCaptcha y correo SMTP | `.env` **en el VPS** (plantilla: `.env.example`) |
 | Analítica y verificación (opcional): Google Analytics 4, Search Console, Microsoft Clarity y Meta Pixel. Cada una con su interruptor, desactivado de serie. Solo identificadores; la web genera el código y la política de cookies solo menciona las activas | Back-office → «Analítica y verificación» (respaldo: `src/config.js` → `analitica`) |
-| Datos de la empresa, del alojamiento y del correo (lo marcado entre `[corchetes]`) | `src/legal/es/*.html` y `src/legal/fr/*.html` |
+| Datos de la empresa (José Mari Tomé EI, SIREN 132 734 658), del alojamiento y del correo: aviso legal, privacidad y cookies, iguales en los dos idiomas. Los bloques `data-herramienta="ga4|clarity|metaPixel"` (o los grupos `analitica`, `publicidad`, `terceros`, `ninguna`) solo se publican si esa herramienta está activa en el back-office; dentro no puede ir otra etiqueta igual (otro `<div>` dentro de un `<div>`…) | `src/legal/es/*.html` y `src/legal/fr/*.html` |
 
 Después, sigue «Publicar en Hostinger VPS» y envía el sitemap
 (`https://kraken-components.cloud/sitemap.xml`) en Google Search Console.
