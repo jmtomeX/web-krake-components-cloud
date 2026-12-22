@@ -130,6 +130,9 @@ panel no trae un valor. `build.js` acepta el contenido publicado con `node build
 los textos simples se escapan, los textos con formato pasan por una lista cerrada de etiquetas y los archivos se
 sirven desde `/media/`. Sin `--contenido`, la web sale igual que siempre.
 
+`build.js` añade a cada `css/…` y `js/…` enlazado una huella de su contenido (`js/formulario.js?v=1a2b3c4d`): al
+cambiar un archivo cambia su URL, y ningún navegador mezcla el HTML nuevo con un CSS o JS viejo de su caché.
+
 Si añades o cambias claves de texto, vuelve a exportarlas para el panel:
 `node herramientas/exportar-contenido.js ../kraken-cms/database/seeders/data/contenido-inicial.json`.
 El exportador regenera el JSON entero (también la sección de cada clave): revisa el diff y conserva solo las claves

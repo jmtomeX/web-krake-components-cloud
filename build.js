@@ -67,6 +67,23 @@ function urlAbsoluta(lang, id) {
   return `${config.dominio}/${carpeta(lang)}${archivo === "index.html" ? "" : archivo}`;
 }
 
+/* Huella del contenido en las URL de css/ y js/ («js/formulario.js?v=1a2b3c4d»): si el archivo cambia, cambia la URL
+   y el navegador no puede mezclar un HTML nuevo con un CSS o JS antiguo guardado en su caché. */
+const huellas = new Map();
+function huella(carpetaRecurso, archivo) {
+  const clave = `${carpetaRecurso}/${archivo}`;
+  if (!huellas.has(clave)) {
+    const ruta = path.join(__dirname, carpetaRecurso, archivo);
+    huellas.set(clave, fs.existsSync(ruta) ? require("crypto").createHash("sha256").update(fs.readFileSync(ruta)).digest("hex").slice(0, 8) : null);
+  }
+  return huellas.get(clave);
+}
+const conVersion = (html) =>
+  html.replace(/((?:src|href)="[^"?#]*?\b(css|js)\/([\w.-]+\.(?:css|js)))"/g, (todo, url, carpetaRecurso, archivo) => {
+    const h = huella(carpetaRecurso, archivo);
+    return h ? `${url}?v=${h}"` : todo;
+  });
+
 const escaparAttr = (s) => String(s).replace(/&(?!\w+;|#\d+;)/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\{/g, "&#123;"); // «{» escapado: un texto no puede crear marcadores {{…}} en un atributo
 const sinEtiquetas = (s) => String(s).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 
@@ -622,7 +639,7 @@ for (const [id, pagina] of Object.entries(config.paginas)) {
       } : {}),
     };
     const origen = `${pagina.plantilla}${pagina.contenido ? " + legal/" + lang + "/" + pagina.contenido : ""}`;
-    const html = rellenar(plantilla, lang, variables, origen);
+    const html = conVersion(rellenar(plantilla, lang, variables, origen));
     const destino = path.join(DIST, carpeta(lang), pagina.archivos[lang]);
     fs.mkdirSync(path.dirname(destino), { recursive: true });
     fs.writeFileSync(destino, html);
