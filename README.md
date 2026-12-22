@@ -12,6 +12,13 @@ vacaciones, obras y facturación), basada en el diseño de `kraken_components_we
 - **Formulario de contacto** que se procesa en nuestro propio servidor (`api/contacto.php`): hCaptcha
   verificado en el servidor, campo trampa, tiempo mínimo, límite de envíos por IP y envío por SMTP.
   Las claves están en un `.env` fuera de la carpeta pública: nunca llegan al navegador ni a Git.
+  **Campos obligatorios:** todos salvo el teléfono (nombre, empresa, CIF/NIF o SIREN/SIRET, email, número de
+  trabajadores y mensaje). El identificador fiscal se comprueba con su dígito o letra de control oficial: DNI/NIF, NIE
+  y CIF de España; SIREN y SIRET de Francia (Luhn, con la excepción de La Poste). Admite espacios, puntos, guiones y
+  el prefijo de IVA (`ES…`, `FRxx…`). `js/formulario.js` avisa al escribir; la comprobación que cuenta es la de
+  `servidor/api/identificacion.php` (código `taxid` si falla). Comprueba que el número es auténtico, no que la empresa
+  siga activa: el correo de aviso enlaza los SIREN/SIRET con su ficha en annuaire-entreprises.data.gouv.fr.
+
   Con **«Solicitar demo»** se despliega «Configura tu demo» (plan Plancton/Tiburón/Kraken, tipo de fichaje,
   planificación, nombre de los trabajos e idiomas); con otro tipo de consulta se oculta y no se envía. Lo que el plan
   no incluye no se puede elegir (reparto de fábrica de la aplicación: fichaje automático desde Tiburón, turnos solo en

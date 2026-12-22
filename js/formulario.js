@@ -28,6 +28,56 @@
     estadoEl.className = "form-estado " + tipo;
   }
 
+  /* ----- Identificación fiscal: CIF/NIF/NIE (España) o SIREN/SIRET (Francia) -----
+     Misma regla que servidor/api/identificacion.php (la que cuenta es la del servidor). */
+  function luhn(cifras) {
+    let suma = 0;
+    [...cifras].reverse().forEach((c, i) => {
+      let n = Number(c) * (i % 2 === 1 ? 2 : 1);
+      suma += n > 9 ? n - 9 : n;
+    });
+    return suma % 10 === 0;
+  }
+
+  function identificacionValida(entrada) {
+    let v = String(entrada).replace(/[\s.\-/]/g, "").toUpperCase();
+    if (!v || v.length > 20) return false;
+    v = v.replace(/^ES([0-9A-Z]\d{7}[0-9A-Z])$/, "$1").replace(/^FR[0-9A-Z]{2}(\d{9})$/, "$1");
+
+    if (/^\d{9}$/.test(v)) return luhn(v); // SIREN
+    if (/^\d{14}$/.test(v)) {
+      // SIRET; los de La Poste (SIREN 356000000) usan la suma de cifras múltiplo de 5
+      return v.startsWith("356000000") ? [...v].reduce((s, c) => s + Number(c), 0) % 5 === 0 : luhn(v);
+    }
+    const LETRAS = "TRWAGMYFPDXBNJZSQVHLCKE";
+    let m = v.match(/^(\d{8})([A-Z])$/); // DNI
+    if (m) return LETRAS[Number(m[1]) % 23] === m[2];
+    m = v.match(/^([XYZ])(\d{7})([A-Z])$/); // NIE
+    if (m) return LETRAS[Number("XYZ".indexOf(m[1]) + m[2]) % 23] === m[3];
+    m = v.match(/^([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-9A-J])$/); // CIF
+    if (m) {
+      let suma = 0;
+      [...m[2]].forEach((c, i) => {
+        const n = Number(c);
+        suma += i % 2 === 0 ? Math.floor((n * 2) / 10) + ((n * 2) % 10) : n;
+      });
+      const control = (10 - (suma % 10)) % 10;
+      const letra = "JABCDEFGHI"[control];
+      if ("PQRSWNKLM".includes(m[1])) return m[3] === letra;
+      if ("ABEH".includes(m[1])) return m[3] === String(control);
+      return m[3] === letra || m[3] === String(control);
+    }
+    return false;
+  }
+
+  const campoId = document.getElementById("identificacion");
+  const comprobarIdentificacion = () => {
+    if (!campoId) return;
+    const v = campoId.value.trim();
+    campoId.setCustomValidity(v && !identificacionValida(v) ? t("msg.taxId") : "");
+  };
+  campoId?.addEventListener("input", comprobarIdentificacion);
+
   /* ----- Configuración de la demo (solo con «Solicitar demo») -----
      Lo que el plan no incluye no se puede elegir (mismo reparto de fábrica que la aplicación):
      el fichaje automático es de Tiburón en adelante y los turnos, solo de Kraken.
@@ -87,8 +137,9 @@
     e.preventDefault();
 
     // Validación nativa del navegador (mensajes en el idioma del navegador)
+    comprobarIdentificacion();
     if (!form.checkValidity()) {
-      estado(t("msg.invalid"), "error");
+      estado(t(campoId && !campoId.validity.valid && campoId.value.trim() ? "msg.taxId" : "msg.invalid"), "error");
       form.reportValidity();
       return;
     }
@@ -126,7 +177,7 @@
         actualizarDemo(); // vuelve a la configuración de demo por defecto
       } else {
         // Mensaje según lo que responda el servidor (captcha, demasiados envíos, datos no válidos…)
-        const porCodigo = { captcha: "msg.captcha", rate: "msg.rate", invalid: "msg.invalid" };
+        const porCodigo = { captcha: "msg.captcha", rate: "msg.rate", invalid: "msg.invalid", taxid: "msg.taxId" };
         estado(t(porCodigo[json.code] || "msg.error"), "error");
       }
     } catch {

@@ -117,11 +117,18 @@ $trabajadores = $campo('trabajadores', 10);
 $mensaje = $campo('message', 3000);
 $idioma = $campo('idioma', 20);
 $acepta = $campo('acepta_privacidad', 5);
+$identificacionEntrada = $campo('identificacion', 30);
 
+// Todo es obligatorio salvo el teléfono
 if (!in_array($tipo, $tiposValidos, true)) $tipo = 'Otra consulta';
-if ($nombre === '' || $mensaje === '' || $acepta === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if ($nombre === '' || $empresa === '' || $mensaje === '' || $acepta === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)
+    || !in_array($trabajadores, ['1-10', '11-50', '51-200', '200+'], true)) {
     responder(422, false, 'invalid');
 }
+// CIF/NIF/NIE o SIREN/SIRET auténtico (dígito o letra de control oficial)
+require __DIR__ . '/identificacion.php';
+$identificacion = validarIdentificacionFiscal($identificacionEntrada);
+if ($identificacion === null) responder(422, false, 'taxid');
 
 // ----- Configuración de la demo (solo con «Solicitar demo») -----
 // Claves fijas → texto para el correo. Lo que no esté en la lista se descarta.
@@ -194,7 +201,8 @@ $cuerpo = implode("\n", array_filter([
     str_repeat('-', 48),
     "Tipo de consulta: $tipo",
     "Nombre: $nombre",
-    $empresa !== '' ? "Empresa: $empresa" : null,
+    "Empresa: $empresa",
+    "Identificación fiscal: {$identificacion['tipo']} {$identificacion['valor']}",
     "Email: $email",
     $telefono !== '' ? "Teléfono: $telefono" : null,
     $trabajadores !== '' ? "Número de trabajadores: $trabajadores" : null,
@@ -210,7 +218,7 @@ $cuerpo = implode("\n", array_filter([
 ], fn($l) => $l !== null));
 
 $destinatarios = array_values(array_filter(array_map('trim', explode(',', $cfg('MAIL_TO')))));
-$aviso = correoAviso(compact('tipo', 'nombre', 'empresa', 'email', 'telefono', 'trabajadores', 'mensaje', 'idioma', 'idiomaCorto', 'ip', 'demo'), $sitioWeb, $asunto);
+$aviso = correoAviso(compact('tipo', 'nombre', 'empresa', 'identificacion', 'email', 'telefono', 'trabajadores', 'mensaje', 'idioma', 'idiomaCorto', 'ip', 'demo'), $sitioWeb, $asunto);
 
 // 1) Aviso a Kraken: si falla, el visitante ve el error
 try {

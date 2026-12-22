@@ -1234,8 +1234,13 @@
             <label class="campo"><span>{{form.name}}</span>
               <input class="input" type="text" name="name" required maxlength="100" autocomplete="name">
             </label>
-            <label class="campo"><span>{{form.company}} <small>{{form.optional}}</small></span>
-              <input class="input" type="text" name="empresa" maxlength="120" autocomplete="organization">
+            <label class="campo"><span>{{form.company}}</span>
+              <input class="input" type="text" name="empresa" required maxlength="120" autocomplete="organization">
+            </label>
+            <!-- CIF/NIF/NIE o SIREN/SIRET: js/formulario.js comprueba el dígito de control; el servidor lo vuelve a comprobar -->
+            <label class="campo"><span>{{form.taxId}}</span>
+              <input class="input" type="text" name="identificacion" id="identificacion" required maxlength="30" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="{{attr:form.taxIdPh}}" aria-describedby="identificacionAyuda">
+              <small id="identificacionAyuda" class="font-body text-body-sm text-light-on-surface-variant">{{form.taxIdHelp}}</small>
             </label>
             <label class="campo"><span>{{form.email}}</span>
               <input class="input" type="email" name="email" required maxlength="150" autocomplete="email" inputmode="email">
@@ -1243,9 +1248,9 @@
             <label class="campo"><span>{{form.phone}} <small>{{form.optional}}</small></span>
               <input class="input" type="tel" name="telefono" maxlength="30" autocomplete="tel">
             </label>
-            <label class="campo sm:col-span-2"><span>{{form.workers}} <small>{{form.optional}}</small></span>
-              <select class="input" name="trabajadores">
-                <option value="">{{form.workersPh}}</option>
+            <label class="campo"><span>{{form.workers}}</span>
+              <select class="input" name="trabajadores" required>
+                <option value="" disabled selected>{{form.workersPh}}</option>
                 <option value="1-10">1–10</option>
                 <option value="11-50">11–50</option>
                 <option value="51-200">51–200</option>

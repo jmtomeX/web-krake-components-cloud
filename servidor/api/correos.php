@@ -272,6 +272,16 @@ function correoAviso(array $d, string $sitio, string $asunto): array
 
     $filas = [['Nombre', h($d['nombre'])]];
     if ($d['empresa'] !== '') $filas[] = ['Empresa', h($d['empresa'])];
+    if (!empty($d['identificacion'])) {
+        // Validado en identificacion.php (solo cifras y letras). Empresas francesas: enlace a su ficha pública
+        ['tipo' => $tipoId, 'valor' => $valorId] = $d['identificacion'];
+        $valorHtml = h($valorId);
+        if ($tipoId === 'SIREN' || $tipoId === 'SIRET') {
+            $valorHtml = '<a href="https://annuaire-entreprises.data.gouv.fr/entreprise/' . h(substr($valorId, 0, 9))
+                . '" style="color:' . K_TEAL_OSCURO . ';">' . $valorHtml . '</a>';
+        }
+        $filas[] = [$tipoId, $valorHtml];
+    }
     $filas[] = ['Email', '<a href="mailto:' . h($d['email']) . '" style="color:' . K_TEAL_OSCURO . ';">' . h($d['email']) . '</a>'];
     if ($d['telefono'] !== '') $filas[] = ['Teléfono', '<a href="tel:' . h(preg_replace('/[^\d+]/', '', $d['telefono']) ?? '') . '" style="color:' . K_TEAL_OSCURO . ';">' . h($d['telefono']) . '</a>'];
     if ($d['trabajadores'] !== '') $filas[] = ['Trabajadores', h($d['trabajadores'])];
