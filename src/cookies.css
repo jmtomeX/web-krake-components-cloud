@@ -125,12 +125,7 @@
 .footer__legal a:hover, .footer__legal button:hover { color: var(--glow); }
 
 /* ===== Tabla de cookies (política de cookies) ===== */
-/* Más ancha que el texto (max-w-3xl): sale por igual a ambos lados, hasta 64rem o el ancho de la pantalla */
-.ck-tabla-envoltorio {
-  --ck-ancho: min(64rem, calc(100vw - 3rem));
-  width: var(--ck-ancho); margin: 16px calc((100% - var(--ck-ancho)) / 2);
-  overflow-x: auto; border: 1px solid var(--border); border-radius: 14px;
-}
+.ck-tabla-envoltorio { overflow-x: auto; margin: 16px 0; border: 1px solid var(--border); border-radius: 14px; }
 .ck-tabla { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 620px; }
 .ck-tabla th, .ck-tabla td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .ck-tabla th { background: var(--accent-soft); color: var(--accent-strong); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
