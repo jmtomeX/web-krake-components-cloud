@@ -162,12 +162,15 @@ if ($tipo === 'Solicitar demo') {
         'demo_planificacion' => ['Planificación', ['tasks' => 'Tareas', 'shifts' => 'Turnos']],
         'demo_trabajos' => ['Nombre de los trabajos', ['proyecto' => 'Proyecto', 'obra' => 'Obra', 'libre' => 'Texto libre']],
         'demo_idiomas' => ['Idiomas', ['es-fr' => 'Español y francés', 'es' => 'Solo español', 'fr' => 'Solo francés']],
+        'demo_pais' => ['País de facturación', ['es' => 'España (TicketBAI / Verifactu)', 'fr' => 'Francia (Factur-X)']],
     ];
     $elegido = [];
     foreach ($opciones as $clave => [, $validas]) {
         $v = $campo($clave, 20);
         $elegido[$clave] = array_key_exists($v, $validas) ? $v : null;
     }
+    // El país de facturación es obligatorio: decide el sistema de facturación de la demo
+    if ($elegido['demo_pais'] === null) responder(422, false, 'invalid');
     // Lo que el plan no incluye (reparto de fábrica de la aplicación) se pide igualmente, pero marcado
     $plan = $elegido['demo_plan'];
     $noIncluido = [

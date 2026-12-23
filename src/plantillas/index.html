@@ -1226,6 +1226,14 @@
                   <option value="fr">{{form.demo.langFr}}</option>
                 </select>
               </label>
+              <!-- Obligatorio solo con «Solicitar demo»: con el bloque desactivado, el navegador no lo exige -->
+              <label class="campo"><span>{{form.demo.country}}</span>
+                <select class="input" name="demo_pais" required>
+                  <option value="" disabled selected>{{form.demo.countryPh}}</option>
+                  <option value="es">{{form.demo.countryEs}}</option>
+                  <option value="fr">{{form.demo.countryFr}}</option>
+                </select>
+              </label>
             </div>
             <p class="font-body text-body-sm text-light-on-surface-variant m-0">{{form.demo.help}}</p>
           </fieldset>

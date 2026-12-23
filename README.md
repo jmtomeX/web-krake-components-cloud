@@ -20,7 +20,8 @@ vacaciones, obras y facturación), basada en el diseño de `kraken_components_we
   siga activa: el correo de aviso enlaza los SIREN/SIRET con su ficha en annuaire-entreprises.data.gouv.fr.
 
   Con **«Solicitar demo»** se despliega «Configura tu demo» (plan Plancton/Tiburón/Kraken, tipo de fichaje,
-  planificación, nombre de los trabajos e idiomas); con otro tipo de consulta se oculta y no se envía. Lo que el plan
+  planificación, nombre de los trabajos, idiomas y país de facturación, España o Francia, obligatorio); con otro tipo
+  de consulta se oculta y no se envía. Lo que el plan
   no incluye no se puede elegir (reparto de fábrica de la aplicación: fichaje automático desde Tiburón, turnos solo en
   Kraken). El servidor solo acepta claves de una lista cerrada y añade la sección «Configuración de la demo» al correo
   de aviso (si llega algo que el plan no incluye, lo marca).
