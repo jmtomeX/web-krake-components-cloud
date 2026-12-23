@@ -19,6 +19,7 @@ module.exports = {
   "privacidad.title": "Política de privacidad — Kraken Components",
   "cookies.title": "Política de cookies — Kraken Components",
   "aviso.title": "Aviso legal — Kraken Components",
+  "condiciones.title": "Condiciones generales de contratación — Kraken Components",
 
   // ----- Navegación -----
   "nav.skip": "Saltar al contenido",
@@ -409,6 +410,7 @@ module.exports = {
   "footer.l7": "Obras, presupuestos y facturas",
   "footer.l8": "Importación desde Excel",
   "footer.aviso": "Aviso legal",
+  "footer.terms": "Condiciones generales",
   "footer.privacy": "Política de privacidad",
   "footer.cookies": "Política de cookies",
   "footer.config": "Configurar cookies",

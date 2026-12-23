@@ -57,7 +57,7 @@ function htmlMenuEscritorio(enlaces, ariaTexto) {
 // Ruta de una página propia (sin «.html»): minúsculas, números y guiones sueltos
 const RUTA = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 // Nombres que ya usa la web (archivos y carpetas): una página no puede pisarlos
-const RESERVADAS = new Set(["index", "privacidad", "cookies", "aviso-legal", "confidentialite", "mentions-legales", "sitemap",
+const RESERVADAS = new Set(["index", "privacidad", "cookies", "aviso-legal", "confidentialite", "mentions-legales", "condiciones-generales", "conditions-generales", "sitemap",
   "robots", "site", "favicon", "version", "fr", "api", "media", "css", "js", "fuentes", "img", "video"]);
 const LIMITES = { paginas: 20, tarjetas: 12, menu: 12 };
 // Enlaces permitidos: https, mailto, ancla de la portada o página propia (pagina:<id>)

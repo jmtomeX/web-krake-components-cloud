@@ -66,5 +66,9 @@ module.exports = {
       plantilla: "legal.html", contenido: "aviso.html",
       archivos: { es: "aviso-legal.html", fr: "mentions-legales.html" },
     },
+    condiciones: {
+      plantilla: "legal.html", contenido: "condiciones.html",
+      archivos: { es: "condiciones-generales.html", fr: "conditions-generales.html" },
+    },
   },
 };

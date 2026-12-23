@@ -60,7 +60,7 @@ Mientras editas estilos puedes dejar `npm run dev` abierto (recompila el CSS al 
 | Clave de sitio de hCaptcha (pública; cuenta gratis en <https://dashboard.hcaptcha.com>) | `src/config.js` → `hcaptchaSitekey` |
 | Claves secretas: hCaptcha y correo SMTP | `.env` **en el VPS** (plantilla: `.env.example`) |
 | Analítica y verificación (opcional): Google Analytics 4, Search Console, Microsoft Clarity y Meta Pixel. Cada una con su interruptor, desactivado de serie. Solo identificadores; la web genera el código y la política de cookies solo menciona las activas | Back-office → «Analítica y verificación» (respaldo: `src/config.js` → `analitica`) |
-| Datos de la empresa (José Mari Tomé EI, SIREN 132 734 658), del alojamiento y del correo: aviso legal, privacidad y cookies, iguales en los dos idiomas. Los bloques `data-herramienta="ga4|clarity|metaPixel"` (o los grupos `analitica`, `publicidad`, `terceros`, `ninguna`) solo se publican si esa herramienta está activa en el back-office; dentro no puede ir otra etiqueta igual (otro `<div>` dentro de un `<div>`…) | `src/legal/es/*.html` y `src/legal/fr/*.html` |
+| Datos de la empresa (José Mari Tomé EI, SIREN 132 734 658), del alojamiento y del correo: aviso legal, privacidad, cookies y condiciones generales, iguales en los dos idiomas. Los bloques `data-herramienta="ga4|clarity|metaPixel"` (o los grupos `analitica`, `publicidad`, `terceros`, `ninguna`) solo se publican si esa herramienta está activa en el back-office; dentro no puede ir otra etiqueta igual (otro `<div>` dentro de un `<div>`…) | `src/legal/es/*.html` y `src/legal/fr/*.html` |
 
 Después, sigue «Publicar en Hostinger VPS» y envía el sitemap
 (`https://kraken-components.cloud/sitemap.xml`) en Google Search Console.
@@ -197,7 +197,7 @@ src/
   plantillas/         HTML común con marcadores {{…}} (index.html, legal.html)
   textos/             Textos de cada idioma (es.js, fr.js)
   cookies.css         Estilos del aviso y del panel de cookies (se incluyen en css/estilos.css)
-  legal/es|fr/        Política de privacidad, política de cookies y aviso legal
+  legal/es|fr/        Política de privacidad, política de cookies, aviso legal y condiciones generales
 css/estilos.css       CSS compilado (lo genera «npm run css»)
 js/
   demo.js             Demo interactiva (terminal de fichaje, planificación, vacaciones, Excel)
@@ -210,6 +210,7 @@ img/                  Logotipo e iconos (favicon, apple-touch, manifiesto, image
 servidor/             Parte de servidor (se copia a dist/): api/contacto.php y .htaccess
 .env.example          Plantilla de las claves del servidor (el .env real solo en el VPS)
 herramientas/         generar-iconos.js: crea img/ a partir del logo original
+                      generar-contrato.js: contrato en PDF para firmar (ver «Contrato para firmar»)
 dist/                 Web generada, lista para subir (no editar a mano)
 ```
 
@@ -231,6 +232,20 @@ npm run build
 
 Se pueden pasar las dos opciones a la vez. Usa Google Chrome sin interfaz para redimensionar (no hace falta
 instalar nada). El recorte de cada imagen se ajusta en `GRUPOS`, dentro del script.
+
+## Contrato para firmar
+
+Las condiciones generales (`src/legal/<idioma>/condiciones.html`, en la web: `condiciones-generales.html` y
+`fr/conditions-generales.html`) son también el contrato. Para tenerlo en PDF:
+
+```
+node herramientas/generar-contrato.js            # deja contrato/contrato-kraken-components-es.pdf y -fr.pdf
+```
+
+Cada PDF (A4) lleva las condiciones particulares para rellenar (cliente, plan, precio, inicio, forma de pago), las
+condiciones generales con el anexo de encargo del tratamiento (RGPD art. 28), las firmas y un modelo de solicitud de
+baja. Usa el mismo texto que la web, así que tras cambiar las condiciones basta con volver a ejecutarlo.
+La carpeta `contrato/` no se sube a git. Con `CONTRATO_HTML=1` deja también el HTML para revisarlo en el navegador.
 
 ## Cómo se edita
 

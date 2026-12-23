@@ -22,7 +22,7 @@
    Marcadores en plantillas, textos y contenido legal:
      {{clave}}       texto del idioma (puede llevar HTML)
      {{attr:clave}}  texto escapado para usarlo dentro de un atributo
-     {{url:pagina}}  enlace a otra página del mismo idioma (index, privacidad, aviso)
+     {{url:pagina}}  enlace a otra página del mismo idioma (index, privacidad, cookies, aviso, condiciones)
      {{lang}} {{raiz}} {{seo}} {{selectorIdioma}} {{avisoIdioma}} {{titulo}} {{contenido}} {{textosJs}} {{jsonld}} {{urlContratar}}
      {{formCerrado}} {{formCaptcha}} {{formDisabled}} {{formClaseCerrado}} {{formAviso}} {{formCaptchaOculto}}
                      (formulario de contacto y hCaptcha: interruptores del panel o, si no, src/config.js)
@@ -107,7 +107,7 @@ const escaparHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"
 
 // Lista cerrada de etiquetas (las mismas que permite el panel). Lo demás se quita; de <script> y <style>, también su contenido.
 const ETIQUETAS = new Set(["p", "br", "b", "strong", "i", "em", "ul", "ol", "li", "a"]);
-const ENLACE_VALIDO = /^(https:\/\/[^\s"'<>`]+|mailto:[^\s"'<>`]+|\{\{url:(index|privacidad|cookies|aviso)\}\})$/;
+const ENLACE_VALIDO = /^(https:\/\/[^\s"'<>`]+|mailto:[^\s"'<>`]+|\{\{url:(index|privacidad|cookies|aviso|condiciones)\}\})$/;
 function limpiarHtml(html) {
   const sinPeligrosos = String(html).replace(/<(script|style|iframe|object|embed|template|svg|math)\b[\s\S]*?<\/\1\s*>/gi, "");
   return sinPeligrosos.split(/(<[^>]*>)/).map((trozo) => {
